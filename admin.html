@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <meta name="theme-color" content="#04040A" />
+  <title>Admin Panel — TickitFlow</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --bg: #04040A;
+      --bg2: #08080F;
+      --bg3: #0D0D18;
+      --panel: #111120;
+      --panel2: #181828;
+      --panel3: #1E1E30;
+      --edge: rgba(255, 255, 255, .06);
+      --edge2: rgba(255, 255, 255, .11);
+      --edge3: rgba(255, 255, 255, .17);
+      --txt: #EEEEFF;
+      --txt2: #8080B0;
+      --txt3: #404068;
+      --red: #FF1A1A;
+      --red2: rgba(255, 26, 26, .14);
+      --red-glow: rgba(255, 26, 26, .35);
+      --gold: #FFB800;
+      --teal: #00D4AA;
+      --blue: #4C8BFF;
+      --purple: #9B5FFF;
+      --H: 'Unbounded', sans-serif;
+      --B: 'Space Grotesk', sans-serif;
+      --M: 'DM Mono', monospace;
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: var(--B);
+      background: var(--bg);
+      color: var(--txt);
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      grid-template-rows: 64px 1fr
+    }
+
+    ::-webkit-scrollbar {
+      width: 3px;
+      height: 3px
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--red);
+      border-radius: 2px
+    }
+
+    input,
+    select,
+    textarea {
+      font-family: var(--B)
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit
+    }
+
+    .nav {
+      grid-column: 1/-1;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 900;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      background: rgba(4, 4, 10, .97);
+      backdrop-filter: blur(30px);
+      border-bottom: 1px solid var(--edge)
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .bmark {
+      width: 36px;
+      height: 36px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0
+    }
+
+    .bmark::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--red);
+      clip-path: polygon(0 15%, 50% 0, 100% 15%, 100% 85%, 50% 100%, 0 85%);
+      animation: bPulse 3s ease-in-out infinite
+    }
+
+    @keyframes bPulse {
+
+      0%,
+      100% {
+        transform: scale(1)
+      }
+
+      50% {
+        transform: scale(1.08)
+      }
+    }
+
+    .bf {
+      position: relative;
+      font-family: var(--H);
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff
+    }
+
+    .bname {
+      font-family: var(--H);
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -.5px;
+      color: var(--txt)
+    }
+
+    .bname em {
+      color: var(--red);
+      font-style: normal
+    }
+
+    .admin-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 50px;
+      background: rgba(255, 184, 0, .1);
+      border: 1px solid rgba(255, 184, 0, .25);
+      font-family: var(--M);
+      font-size: 10px;
+      color: var(--gold);
+      letter-spacing: 1px
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--teal);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--teal);
+      animation: lp 1.5s infinite
+    }
+
+    @keyframes lp {
+      0% {
+        box-shadow: 0 0 0 0 rgba(0, 212, 170, .5)
+      }
+
+      70% {
+        box-shadow: 0 0 0 6px transparent
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 transparent
+      }
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .conn-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 50px;
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      font-family: var(--M);
+      font-size: 10px;
+      color: var(--txt2)
+    }
+
+    .conn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0
+    }
+
+    .conn-dot.on {
+      background: var(--teal);
+      box-shadow: 0 0 6px var(--teal)
+    }
+
+    .conn-dot.off {
+      background: var(--red)
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-family: var(--B);
+      font-size: 13px;
+      font-weight: 600;
+      transition: .18s;
+      text-decoration: none;
+      white-space: nowrap
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 4px 16px var(--red-glow)
+    }
+
+    .btn-red:hover {
+      background: #e01414;
+      transform: translateY(-1px)
+    }
+
+    .btn-ghost {
+      background: var(--panel2);
+      color: var(--txt);
+      border: 1px solid var(--edge2)
+    }
+
+    .btn-ghost:hover {
+      background: var(--panel3)
+    }
+
+    .btn-teal {
+      background: rgba(0, 212, 170, .12);
+      color: var(--teal);
+      border: 1px solid rgba(0, 212, 170, .25)
+    }
+
+    .btn-teal:hover {
+      background: rgba(0, 212, 170, .2)
+    }
+
+    .btn-blue {
+      background: rgba(76, 139, 255, .12);
+      color: var(--blue);
+      border: 1px solid rgba(76, 139, 255, .25)
+    }
+
+    .btn-blue:hover {
+      background: rgba(76, 139, 255, .2)
+    }
+
+    .btn-danger {
+      background: rgba(255, 26, 26, .1);
+      color: var(--red);
+      border: 1px solid rgba(255, 26, 26, .22)
+    }
+
+    .btn-danger:hover {
+      background: rgba(255, 26, 26, .18)
+    }
+
+    .btn-gold {
+      background: rgba(255, 184, 0, .1);
+      color: var(--gold);
+      border: 1px solid rgba(255, 184, 0, .25)
+    }
+
+    .btn-gold:hover {
+      background: rgba(255, 184, 0, .18)
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 8px
+    }
+
+    .btn-lg {
+      padding: 12px 28px;
+      font-size: 14px;
+      border-radius: 12px
+    }
+
+    .btn:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+      transform: none !important
+    }
+
+    .sidebar {
+      margin-top: 64px;
+      background: var(--bg2);
+      border-right: 1px solid var(--edge);
+      padding: 16px 12px;
+      height: calc(100vh - 64px);
+      position: sticky;
+      top: 64px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column
+    }
+
+    .sb-lbl {
+      font-family: var(--M);
+      font-size: 9px;
+      color: var(--txt3);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      padding: 0 10px;
+      margin: 16px 0 6px
+    }
+
+    .sb-lbl:first-child {
+      margin-top: 4px
+    }
+
+    .sb-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--txt2);
+      cursor: pointer;
+      transition: .15s;
+      margin-bottom: 2px;
+      border: 1px solid transparent
+    }
+
+    .sb-item:hover {
+      background: var(--panel);
+      color: var(--txt)
+    }
+
+    .sb-item.on {
+      background: var(--red2);
+      color: var(--red);
+      border-color: rgba(255, 26, 26, .15)
+    }
+
+    .sb-icon {
+      font-size: 16px;
+      width: 22px;
+      text-align: center;
+      flex-shrink: 0
+    }
+
+    .sb-cnt {
+      margin-left: auto;
+      background: var(--panel2);
+      border: 1px solid var(--edge);
+      color: var(--txt3);
+      font-family: var(--M);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 12px;
+      min-width: 22px;
+      text-align: center
+    }
+
+    .sb-item.on .sb-cnt {
+      background: rgba(255, 26, 26, .2);
+      color: var(--red);
+      border-color: rgba(255, 26, 26, .2)
+    }
+
+    .sb-div {
+      height: 1px;
+      background: var(--edge);
+      margin: 8px 0
+    }
+
+    .sb-bot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--edge)
+    }
+
+    .main {
+      margin-top: 64px;
+      padding: 28px;
+      overflow-y: auto;
+      height: calc(100vh - 64px)
+    }
+
+    .pg-hd {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+      flex-wrap: wrap
+    }
+
+    .pg-title {
+      font-family: var(--H);
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -.5px;
+      margin-bottom: 4px
+    }
+
+    .pg-sub {
+      font-size: 13px;
+      color: var(--txt2)
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 28px
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      border-radius: 16px;
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+      transition: .2s
+    }
+
+    .stat-card:hover {
+      border-color: var(--edge2);
+      transform: translateY(-2px)
+    }
+
+    .stat-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none
+    }
+
+    .stat-icon {
+      font-size: 26px;
+      margin-bottom: 12px;
+      display: block
+    }
+
+    .stat-val {
+      font-family: var(--H);
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -1.5px;
+      line-height: 1;
+      margin-bottom: 5px
+    }
+
+    .stat-lbl {
+      font-family: var(--M);
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--txt3)
+    }
+
+    .stat-badge {
+      position: absolute;
+      top: 16px;
+      right: 16px
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      border-radius: 18px;
+      margin-bottom: 20px;
+      overflow: hidden
+    }
+
+    .panel-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--edge);
+      gap: 12px;
+      flex-wrap: wrap
+    }
+
+    .panel-title {
+      font-family: var(--H);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: -.3px;
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .table-wrap {
+      overflow-x: auto
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse
+    }
+
+    thead th {
+      padding: 11px 16px;
+      text-align: left;
+      font-family: var(--M);
+      font-size: 10px;
+      color: var(--txt3);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--edge);
+      white-space: nowrap
+    }
+
+    tbody td {
+      padding: 13px 16px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--edge);
+      vertical-align: middle
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none
+    }
+
+    tbody tr:hover td {
+      background: rgba(255, 255, 255, .02)
+    }
+
+    .td-mono {
+      font-family: var(--M);
+      font-size: 12px;
+      color: var(--txt2)
+    }
+
+    .td-name {
+      font-weight: 700;
+      font-size: 14px
+    }
+
+    .td-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap
+    }
+
+    .td-empty {
+      text-align: center;
+      padding: 52px 20px;
+      color: var(--txt3)
+    }
+
+    .empty-ico {
+      font-size: 40px;
+      margin-bottom: 12px
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--M);
+      font-size: 10px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: 500;
+      background: var(--panel2);
+      color: var(--txt2);
+      border: 1px solid var(--edge);
+      letter-spacing: .3px
+    }
+
+    .tag-red {
+      background: rgba(255, 26, 26, .1);
+      color: var(--red);
+      border-color: rgba(255, 26, 26, .2)
+    }
+
+    .tag-teal {
+      background: rgba(0, 212, 170, .1);
+      color: var(--teal);
+      border-color: rgba(0, 212, 170, .2)
+    }
+
+    .tag-gold {
+      background: rgba(255, 184, 0, .1);
+      color: var(--gold);
+      border-color: rgba(255, 184, 0, .2)
+    }
+
+    .tag-blue {
+      background: rgba(76, 139, 255, .1);
+      color: var(--blue);
+      border-color: rgba(76, 139, 255, .2)
+    }
+
+    .tag-purple {
+      background: rgba(155, 95, 255, .1);
+      color: var(--purple);
+      border-color: rgba(155, 95, 255, .2)
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: 20px
+    }
+
+    .form-grid .fw {
+      grid-column: 1/-1
+    }
+
+    .fl {
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .fl label {
+      font-family: var(--M);
+      font-size: 10px;
+      color: var(--txt3);
+      text-transform: uppercase;
+      letter-spacing: 1.5px
+    }
+
+    .fi,
+    .fs,
+    .ft {
+      background: var(--bg2);
+      border: 1.5px solid var(--edge2);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--txt);
+      font-family: var(--B);
+      font-size: 14px;
+      outline: none;
+      transition: .18s;
+      width: 100%
+    }
+
+    .fi:focus,
+    .fs:focus,
+    .ft:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px var(--red2)
+    }
+
+    .fi::placeholder,
+    .ft::placeholder {
+      color: var(--txt3)
+    }
+
+    .ft {
+      min-height: 80px;
+      resize: vertical
+    }
+
+    .fs option {
+      background: var(--panel2)
+    }
+
+    .fi:disabled {
+      opacity: .45;
+      cursor: not-allowed
+    }
+
+    .dur-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg2);
+      border: 1.5px solid var(--edge2);
+      border-radius: 10px;
+      padding: 12px 16px
+    }
+
+    .dur-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px
+    }
+
+    .dur-btn {
+      background: var(--panel);
+      border: 1px solid var(--edge2);
+      color: var(--txt);
+      font-size: 11px;
+      width: 36px;
+      height: 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: .12s;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .dur-btn:hover {
+      background: var(--panel3)
+    }
+
+    .dur-num {
+      width: 58px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      padding: 6px 0;
+      background: var(--panel);
+      border: 1.5px solid var(--edge2);
+      border-radius: 8px;
+      color: var(--txt);
+      outline: none;
+      font-family: var(--H)
+    }
+
+    .dur-sep {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--txt2);
+      margin-bottom: 18px
+    }
+
+    .dur-lbl {
+      font-family: var(--M);
+      font-size: 9px;
+      color: var(--txt3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 2px
+    }
+
+    .dur-prev {
+      flex: 1;
+      padding: 10px 14px;
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      border-radius: 10px
+    }
+
+    .dur-prev-lbl {
+      font-family: var(--M);
+      font-size: 9px;
+      color: var(--txt3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px
+    }
+
+    .dur-prev-val {
+      font-family: var(--M);
+      font-size: 16px;
+      color: var(--teal);
+      font-weight: 500
+    }
+
+    .price-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px
+    }
+
+    .price-box {
+      background: var(--bg2);
+      border: 1.5px solid var(--edge2);
+      border-radius: 10px;
+      padding: 12px
+    }
+
+    .price-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px
+    }
+
+    .price-val {
+      width: 100%;
+      background: transparent;
+      border: none;
+      font-family: var(--H);
+      font-size: 22px;
+      font-weight: 900;
+      outline: none;
+      color: var(--txt);
+      padding: 2px 0
+    }
+
+    .price-hint {
+      font-family: var(--M);
+      font-size: 9px;
+      color: var(--txt3);
+      margin-top: 4px
+    }
+
+    .seat-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 4px
+    }
+
+    .seat-row-m {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap
+    }
+
+    .seat-row-lbl {
+      font-family: var(--M);
+      font-size: 10px;
+      color: var(--txt3);
+      width: 18px;
+      text-align: center;
+      flex-shrink: 0
+    }
+
+    .seat-chip {
+      width: 32px;
+      height: 26px;
+      border-radius: 5px;
+      font-size: 9px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 1px solid;
+      transition: .12s
+    }
+
+    .seat-chip:hover {
+      transform: scale(1.12)
+    }
+
+    .qa-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 20px
+    }
+
+    .qa {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 16px 18px;
+      background: var(--panel2);
+      border: 1.5px solid var(--edge2);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: .2s
+    }
+
+    .qa:hover {
+      border-color: var(--edge3);
+      background: var(--panel3);
+      transform: translateY(-2px)
+    }
+
+    .qa-ico {
+      font-size: 22px
+    }
+
+    .qa-t {
+      font-family: var(--H);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -.3px
+    }
+
+    .qa-s {
+      font-size: 11px;
+      color: var(--txt3)
+    }
+
+    .api-log {
+      background: var(--bg);
+      padding: 14px 18px;
+      font-family: var(--M);
+      font-size: 11px;
+      color: var(--txt2);
+      max-height: 200px;
+      overflow-y: auto;
+      border-radius: 0 0 16px 16px
+    }
+
+    .ll {
+      padding: 5px 0;
+      border-bottom: 1px solid var(--edge);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px
+    }
+
+    .ll:last-child {
+      border-bottom: none
+    }
+
+    .ll-t {
+      color: var(--txt3);
+      flex-shrink: 0;
+      font-size: 10px;
+      margin-top: 1px
+    }
+
+    .ll.ok .ll-m {
+      color: var(--teal)
+    }
+
+    .ll.err .ll-m {
+      color: var(--red)
+    }
+
+    .ll-m {
+      font-weight: 500;
+      flex-shrink: 0
+    }
+
+    .end-prev {
+      background: rgba(0, 212, 170, .07);
+      border: 1px solid rgba(0, 212, 170, .18);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--txt2);
+      margin: 0 20px 4px;
+      display: none
+    }
+
+    .end-prev strong {
+      color: var(--teal);
+      font-family: var(--M);
+      font-size: 15px
+    }
+
+    .info-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: rgba(76, 139, 255, .07);
+      border: 1px solid rgba(76, 139, 255, .18);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--txt2);
+      line-height: 1.65
+    }
+
+    .ov {
+      position: fixed;
+      inset: 0;
+      z-index: 5000;
+      background: rgba(0, 0, 0, .85);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .22s
+    }
+
+    .ov.open {
+      opacity: 1;
+      pointer-events: all
+    }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--edge2);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 92vh;
+      overflow-y: auto;
+      transform: scale(.92) translateY(24px);
+      transition: .22s cubic-bezier(.16, 1, .3, 1);
+      box-shadow: 0 40px 100px rgba(0, 0, 0, .9)
+    }
+
+    .ov.open .modal {
+      transform: none
+    }
+
+    .modal-hd {
+      padding: 22px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px
+    }
+
+    .modal-title {
+      font-family: var(--H);
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -.5px
+    }
+
+    .modal-x {
+      width: 32px;
+      height: 32px;
+      background: var(--panel2);
+      border: none;
+      border-radius: 8px;
+      color: var(--txt2);
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: .15s
+    }
+
+    .modal-x:hover {
+      background: var(--edge);
+      color: var(--txt)
+    }
+
+    .modal-body {
+      padding: 20px 24px 26px
+    }
+
+    .modal-ft {
+      padding: 0 24px 22px;
+      display: flex;
+      gap: 10px
+    }
+
+    .modal-ft .btn {
+      flex: 1;
+      justify-content: center
+    }
+
+    .tw {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 320px
+    }
+
+    .toast {
+      background: var(--panel);
+      border: 1px solid var(--edge2);
+      border-radius: 12px;
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      min-width: 240px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, .8);
+      animation: tIn .35s cubic-bezier(.16, 1, .3, 1)
+    }
+
+    .toast.ok {
+      border-left: 3px solid var(--teal)
+    }
+
+    .toast.err {
+      border-left: 3px solid var(--red)
+    }
+
+    .toast.info {
+      border-left: 3px solid var(--blue)
+    }
+
+    @keyframes tIn {
+      from {
+        transform: translateX(70px);
+        opacity: 0
+      }
+
+      to {
+        transform: none;
+        opacity: 1
+      }
+    }
+
+    @keyframes tOut {
+      to {
+        transform: translateX(70px);
+        opacity: 0
+      }
+    }
+
+    .sk {
+      background: linear-gradient(90deg, var(--panel) 0%, var(--panel2) 50%, var(--panel) 100%);
+      background-size: 200%;
+      animation: sk 1.5s infinite;
+      border-radius: 8px
+    }
+
+    @keyframes sk {
+      0% {
+        background-position: -200% 0
+      }
+
+      100% {
+        background-position: 200% 0
+      }
+    }
+
+    @media(max-width:900px) {
+      body {
+        grid-template-columns: 1fr
+      }
+
+      .sidebar {
+        display: none
+      }
+
+      .main {
+        padding: 16px
+      }
+    }
+
+    @media(max-width:560px) {
+      .stats-grid {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .qa-grid {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr
+      }
+
+      .price-row {
+        grid-template-columns: 1fr
+      }
+    }
+
+    /* ── CURSOR (TickitFlow) ── */
+    #cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 99998;
+      pointer-events: none;
+      will-change: transform
+    }
+
+    .c-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #fff;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width .12s, height .12s, background .12s;
+      mix-blend-mode: difference
+    }
+
+    .c-cross {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      transition: opacity .15s
+    }
+
+    .c-cross::before,
+    .c-cross::after {
+      content: '';
+      position: absolute;
+      background: rgba(255, 255, 255, .65);
+      border-radius: 1px;
+      transition: background .15s
+    }
+
+    .c-cross::before {
+      width: 18px;
+      height: 1px;
+      top: 0;
+      left: -9px
+    }
+
+    .c-cross::after {
+      width: 1px;
+      height: 18px;
+      top: -9px;
+      left: 0
+    }
+
+    .c-ring {
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      border: 1px solid rgba(255, 255, 255, .3);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width .22s cubic-bezier(.16, 1, .3, 1), height .22s cubic-bezier(.16, 1, .3, 1), border-color .15s
+    }
+
+    body.hov .c-dot {
+      width: 4px;
+      height: 4px;
+      background: #FF2D55
+    }
+
+    body.hov .c-ring {
+      width: 48px;
+      height: 48px;
+      border-color: rgba(255, 45, 85, .55)
+    }
+
+    body.hov .c-cross::before,
+    body.hov .c-cross::after {
+      background: rgba(255, 45, 85, .5)
+    }
+
+    body.clicking .c-dot {
+      width: 3px;
+      height: 3px
+    }
+
+    body.clicking .c-ring {
+      width: 22px;
+      height: 22px;
+      border-color: rgba(255, 45, 85, .9)
+    }
+
+    body.clicking .c-cross {
+      opacity: 0
+    }
+  </style>
+</head>
+
+<body>
+
+  <script>
+    (function () {
+      const t = localStorage.getItem('bms_token'), r = localStorage.getItem('bms_role') || '';
+      if (!t) { window.location.href = 'login.html'; return }
+      if (!r.replace(/[\[\]]/g, '').replace('ROLE_', '').includes('ADMIN')) {
+        document.body.style.cssText = 'min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#04040A;color:#F0F0FF;font-family:Unbounded,sans-serif;text-align:center;padding:20px;grid-template-columns:unset';
+        document.body.innerHTML = '<div style="font-size:64px;margin-bottom:20px">🚫</div><div style="font-size:28px;font-weight:900;letter-spacing:-1px;margin-bottom:10px">Access Denied</div><div style="font-size:14px;color:#6060A0;margin-bottom:24px;font-family:Space Grotesk,sans-serif">This page is for administrators only.</div><a href="index.html" style="background:#FF1A1A;color:#fff;padding:12px 28px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:700;font-family:Space Grotesk,sans-serif">Go Home</a>';
+      }
+    })();
+  </script>
+
+  <div id="cursor">
+    <div class="c-dot" id="cDot"></div>
+    <div class="c-cross" id="cCross"></div>
+    <div class="c-ring" id="cRing"></div>
+  </div>
+  <nav class="nav">
+    <div class="nav-brand">
+      <a href="index.html" style="display:flex;align-items:center;gap:10px;text-decoration:none">
+        <div class="bmark">
+          <div class="bf">T</div>
+        </div>
+        <div class="bname">TICKIT<em>FLOW</em></div>
+      </a>
+      <div class="admin-badge">
+        <div class="live-dot"></div> ADMIN PANEL
+      </div>
+    </div>
+    <div class="nav-right">
+      <div class="conn-pill">
+        <div class="conn-dot off" id="cDot"></div><span id="cTxt"
+          style="font-family:var(--M);font-size:10px">Connecting…</span>
+      </div>
+      <a href="index.html" class="btn btn-ghost btn-sm">← Back to Site</a>
+    </div>
+  </nav>
+
+  <aside class="sidebar">
+    <div class="sb-lbl">Overview</div>
+    <div class="sb-item on" id="nav-dash" onclick="showSection('dash',this)"><span class="sb-icon">📊</span> Dashboard
+    </div>
+    <div class="sb-lbl">Manage</div>
+    <div class="sb-item" id="nav-movies" onclick="showSection('movies',this)"><span class="sb-icon">🎬</span> Movies
+      <span class="sb-cnt" id="cnt-m">—</span>
+    </div>
+    <div class="sb-item" id="nav-theaters" onclick="showSection('theaters',this)"><span class="sb-icon">🏛️</span>
+      Theaters <span class="sb-cnt" id="cnt-t">—</span></div>
+    <div class="sb-item" id="nav-screens" onclick="showSection('screens',this)"><span class="sb-icon">🖥️</span> Screens
+      <span class="sb-cnt" id="cnt-sc">—</span>
+    </div>
+    <div class="sb-item" id="nav-shows" onclick="showSection('shows',this)"><span class="sb-icon">🎭</span> Shows <span
+        class="sb-cnt" id="cnt-s">—</span></div>
+    <div class="sb-item" id="nav-users" onclick="showSection('users',this)"><span class="sb-icon">👥</span> Users <span
+        class="sb-cnt" id="cnt-u">—</span></div>
+    <div class="sb-item" id="nav-bookings" onclick="showSection('bookings',this)"><span class="sb-icon">🎫</span>
+      Bookings</div>
+    <div class="sb-div"></div>
+    <div class="sb-item" id="nav-api" onclick="showSection('api',this)"><span class="sb-icon">🔌</span> API Config</div>
+    <div class="sb-bot">
+      <div style="background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:10px 12px">
+        <div style="font-family:var(--M);font-size:10px;color:var(--txt2)" id="sbUrl">localhost:8080</div>
+        <div style="font-family:var(--M);font-size:9px;color:var(--txt3);margin-top:2px" id="sbResp">—</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main" id="mainArea">
+    <div style="display:flex;align-items:center;justify-content:center;height:60vh;color:var(--txt3)">
+      <div style="text-align:center">
+        <div style="font-size:36px;margin-bottom:12px">⏳</div>
+        <div style="font-family:var(--M);font-size:12px;letter-spacing:2px">LOADING…</div>
+      </div>
+    </div>
+  </main>
+
+  <div class="ov" id="formOv" onclick="if(event.target===this)closeOv('formOv')">
+    <div class="modal">
+      <div class="modal-hd">
+        <div class="modal-title" id="formTitle">Form</div><button class="modal-x" onclick="closeOv('formOv')">✕</button>
+      </div>
+      <div id="formBody"></div>
+    </div>
+  </div>
+  <div class="ov" id="deleteOv" onclick="if(event.target===this)closeOv('deleteOv')">
+    <div class="modal" style="max-width:400px">
+      <div class="modal-hd">
+        <div class="modal-title" style="color:var(--red)">Confirm Delete</div><button class="modal-x"
+          onclick="closeOv('deleteOv')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="color:var(--txt2);font-size:14px;line-height:1.7;margin-bottom:22px" id="deleteMsg">Are you sure?
+        </div>
+      </div>
+      <div class="modal-ft"><button class="btn btn-danger btn-lg" id="deleteConfirmBtn">Delete
+          Permanently</button><button class="btn btn-ghost btn-lg" onclick="closeOv('deleteOv')">Cancel</button></div>
+    </div>
+  </div>
+  <div class="tw" id="tw"></div>
+
+  <script>
+    let BASE = 'http://localhost:8080';
+    let data = { movies: [], theaters: [], screens: [], shows: [], users: [], bookings: [], moviePricing: {} };
+    let logs = [];
+
+    async function api(m, p, b) { const t0 = Date.now(); try { const tk = localStorage.getItem('bms_token'); const o = { method: m, headers: { 'Content-Type': 'application/json', ...(tk ? { 'Authorization': 'Bearer ' + tk } : {}) } }; if (b) o.body = JSON.stringify(b); const r = await fetch(BASE + p, o); const txt = await r.text(); let d; try { d = JSON.parse(txt) } catch { d = txt } addLog(r.ok, `${m} ${p} -> ${r.status} (${Date.now() - t0}ms)`); return { ok: r.ok, data: d } } catch (e) { addLog(false, `${m} ${p} -> ERROR: ${e.message}`); return { ok: false, data: { message: 'Cannot connect to ' + BASE } } } }
+    function addLog(ok, msg) { logs.unshift({ ok, msg, t: new Date().toLocaleTimeString() }); if (logs.length > 60) logs.pop(); const el = document.getElementById('apiLog'); if (el) renderLog(el) }
+    function renderLog(el) { el.innerHTML = logs.slice(0, 25).map(l => `<div class="ll ${l.ok ? 'ok' : 'err'}"><span class="ll-t">${l.t}</span><span class="ll-m">${l.msg.split(' ')[0]}</span><span>${l.msg.split(' ').slice(1).join(' ')}</span></div>`).join('') }
+    function toast(msg, type = 'info') { const el = document.createElement('div'); el.className = 'toast ' + type; el.innerHTML = `<span>${{ ok: '✅', err: '❌', info: 'ℹ️' }[type] || 'ℹ️'}</span><span>${msg}</span>`; document.getElementById('tw').appendChild(el); setTimeout(() => { el.style.animation = 'tOut .3s forwards'; setTimeout(() => el.remove(), 300) }, 3500) }
+    function openOv(id) { document.getElementById(id).classList.add('open'); document.body.style.overflow = 'hidden' }
+    function closeOv(id) { document.getElementById(id).classList.remove('open'); document.body.style.overflow = '' }
+    function gv(id) { return document.getElementById(id)?.value || '' }
+    function esc(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'") }
+    function fmt(s) { if (!s) return '—'; return new Date(s).toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' }) }
+    function setConn(ok, ms) { const d = document.getElementById('cDot'); if (d) d.className = 'conn-dot ' + (ok ? 'on' : 'off'); document.getElementById('cTxt').textContent = ok ? 'Connected' : 'Offline'; document.getElementById('sbUrl').textContent = BASE.replace('http://', ''); document.getElementById('sbResp').textContent = ok ? `${ms}ms` : 'Not reachable' }
+    function showSection(sec, el) { document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('on')); el?.classList.add('on'); const r = { dash: renderDash, movies: renderMovies, theaters: renderTheaters, screens: () => renderScreens(), shows: renderShows, users: renderUsers, bookings: renderBookings, api: renderAPI }; r[sec]?.() }
+
+    async function loadAll() {
+      const t0 = Date.now();
+      const [mr, tr, scr, sr, ur] = await Promise.all([api('GET', '/api/movie/list'), api('GET', '/api/theater/list'), api('GET', '/api/screen/list'), api('GET', '/api/show/list'), api('GET', '/api/user/list')]);
+      setConn(mr.ok, Date.now() - t0);
+      if (mr.ok && Array.isArray(mr.data)) { data.movies = mr.data; document.getElementById('cnt-m').textContent = mr.data.length }
+      if (tr.ok && Array.isArray(tr.data)) { data.theaters = tr.data; document.getElementById('cnt-t').textContent = tr.data.length }
+      if (scr.ok && Array.isArray(scr.data)) { data.screens = scr.data; document.getElementById('cnt-sc').textContent = scr.data.length }
+      if (sr.ok && Array.isArray(sr.data)) { data.shows = sr.data; document.getElementById('cnt-s').textContent = sr.data.length }
+      if (ur.ok && Array.isArray(ur.data)) { data.users = ur.data; document.getElementById('cnt-u').textContent = ur.data.length }
+      renderDash();
+    }
+
+    /* ── DASHBOARD ── */
+    function renderDash() {
+      document.getElementById('mainArea').innerHTML = `
+  <div class="pg-hd"><div><div class="pg-title">Dashboard</div><div class="pg-sub">Platform overview — TickitFlow Admin</div></div><button class="btn btn-ghost btn-sm" onclick="loadAll()">↻ Refresh All</button></div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-glow" style="background:radial-gradient(circle at 100% 0%,rgba(76,139,255,.08),transparent 60%)"></div><span class="stat-icon">🎬</span><div class="stat-val" style="color:var(--blue)">${data.movies.length}</div><div class="stat-lbl">Films</div><div class="stat-badge"><span class="tag tag-blue">Films</span></div></div>
+    <div class="stat-card"><div class="stat-glow" style="background:radial-gradient(circle at 100% 0%,rgba(0,212,170,.08),transparent 60%)"></div><span class="stat-icon">🏛️</span><div class="stat-val" style="color:var(--teal)">${data.theaters.length}</div><div class="stat-lbl">Venues</div><div class="stat-badge"><span class="tag tag-teal">Venues</span></div></div>
+    <div class="stat-card"><div class="stat-glow" style="background:radial-gradient(circle at 100% 0%,rgba(255,184,0,.08),transparent 60%)"></div><span class="stat-icon">🎭</span><div class="stat-val" style="color:var(--gold)">${data.shows.length}</div><div class="stat-lbl">Shows</div><div class="stat-badge"><span class="tag tag-gold">Active</span></div></div>
+    <div class="stat-card"><div class="stat-glow" style="background:radial-gradient(circle at 100% 0%,rgba(255,26,26,.08),transparent 60%)"></div><span class="stat-icon">👥</span><div class="stat-val" style="color:var(--red)">${data.users.length}</div><div class="stat-lbl">Users</div><div class="stat-badge"><span class="tag tag-red">Members</span></div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-hd"><div class="panel-title">⚡ Quick Actions</div></div>
+    <div class="qa-grid">
+      <div class="qa" onclick="showSection('movies',document.getElementById('nav-movies'));openAddMovie()"><div class="qa-ico">🎬</div><div class="qa-t">Add Movie</div><div class="qa-s">Upload a new film</div></div>
+      <div class="qa" onclick="showSection('theaters',document.getElementById('nav-theaters'));openAddTheater()"><div class="qa-ico">🏛️</div><div class="qa-t">Add Theater</div><div class="qa-s">Register a new venue</div></div>
+      <div class="qa" onclick="showSection('screens',document.getElementById('nav-screens'));renderScreens().then(()=>openAddScreen())"><div class="qa-ico">🖥️</div><div class="qa-t">Add Screen</div><div class="qa-s">Create screen with seats</div></div>
+      <div class="qa" onclick="showSection('shows',document.getElementById('nav-shows'));openAddShow()"><div class="qa-ico">🎭</div><div class="qa-t">Add Show</div><div class="qa-s">Schedule a screening</div></div>
+      <div class="qa" onclick="showSection('users',document.getElementById('nav-users'));openAddUser()"><div class="qa-ico">👤</div><div class="qa-t">Add User</div><div class="qa-s">Create a user account</div></div>
+      <div class="qa" onclick="location.href='booking.html'"><div class="qa-ico">🎟️</div><div class="qa-t">Test Booking</div><div class="qa-s">Try the booking flow</div></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-hd"><div class="panel-title">🌐 API Activity Log</div><button class="btn btn-ghost btn-sm" onclick="logs=[];const el=document.getElementById('apiLog');if(el)el.innerHTML='<div style=color:var(--txt3);padding:8px>No activity yet.</div>'">Clear</button></div>
+    <div class="api-log" id="apiLog"><div style="color:var(--txt3)">No requests yet.</div></div>
+  </div>`;
+      setTimeout(() => { const el = document.getElementById('apiLog'); if (el) renderLog(el) }, 100);
+    }
+
+    /* ── MOVIES ── */
+    function renderMovies() {
+      document.getElementById('mainArea').innerHTML = `
+  <div class="pg-hd"><div><div class="pg-title">🎬 Movies</div><div class="pg-sub">${data.movies.length} films in catalogue</div></div><button class="btn btn-red" onclick="openAddMovie()">+ Add Movie</button></div>
+  <div class="panel"><div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Title</th><th>Language</th><th>Genre</th><th>Duration</th><th>Price</th><th>Actions</th></tr></thead>
+    <tbody>${data.movies.length ? data.movies.map(m => `<tr>
+      <td><span class="td-mono" style="color:var(--blue)">#${m.id}</span></td>
+      <td><div class="td-name">${m.movieName || '—'}</div>${m.description ? `<div style="font-size:11px;color:var(--txt3);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px">${m.description.slice(0, 55)}…</div>` : ''}</td>
+      <td><span class="tag tag-blue">${m.language || m.Language || '—'}</span></td>
+      <td><span class="tag">${m.genre || '—'}</span></td>
+      <td><span class="td-mono">${m.duration || '—'}</span></td>
+      <td><span style="font-family:var(--M);color:var(--gold)">&#8377;${m.amount || '—'}</span></td>
+      <td><div class="td-actions"><button class="btn btn-teal btn-sm" onclick="editMovie(${m.id})">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteItem('movie',${m.id},'${esc(m.movieName || 'Movie')}')">Del</button></div></td>
+    </tr>`).join('') : `<tr><td colspan="7"><div class="td-empty"><div class="empty-ico">🎬</div><p>No movies yet.</p></div></td></tr>`}
+    </tbody>
+  </table></div></div>`;
+    }
+
+    function mFormHTML(m = null) {
+      const [hV, mV] = m ? parseDurToHM(m.duration || '') : [2, 30];
+      const mp = m ? data.moviePricing[m.id] || {} : {};
+      const pN = mp.normal || Math.round(m?.amount || 200), pG = mp.gold || Math.round((m?.amount || 200) * 1.5), pR = mp.recl || Math.round((m?.amount || 200) * 2);
+      return `<div class="form-grid">
+  <div class="fl fw"><label>Movie Title *</label><input class="fi" type="text" id="f-title" value="${m?.movieName || ''}" placeholder="e.g. Pushpa 2"/></div>
+  <div class="fl"><label>Language *</label><select class="fs" id="f-lang">${['Hindi', 'English', 'Tamil', 'Telugu', 'Malayalam'].map(l => `<option value="${l}" ${(m?.language || 'Hindi') === l ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+  <div class="fl"><label>Genre *</label><select class="fs" id="f-genre">${['Action', 'Comedy', 'Drama', 'Horror', 'Romance', 'Sci-Fi', 'Thriller'].map(g => `<option value="${g}" ${m?.genre === g ? 'selected' : ''}>${g}</option>`).join('')}</select></div>
+  <div class="fl fw"><label>Duration</label>
+    <div class="dur-row">
+      <div class="dur-col"><button type="button" class="dur-btn" onclick="adjDur('h',1)">▲</button><input type="number" class="dur-num" id="f-dur-h" min="0" max="9" value="${hV}" oninput="updateDurPreview()"/><button type="button" class="dur-btn" onclick="adjDur('h',-1)">▼</button><div class="dur-lbl">HRS</div></div>
+      <div class="dur-sep">:</div>
+      <div class="dur-col"><button type="button" class="dur-btn" onclick="adjDur('m',5)">▲</button><input type="number" class="dur-num" id="f-dur-m" min="0" max="55" step="5" value="${mV}" oninput="updateDurPreview()"/><button type="button" class="dur-btn" onclick="adjDur('m',-5)">▼</button><div class="dur-lbl">MIN</div></div>
+      <div class="dur-prev"><div class="dur-prev-lbl">Backend format</div><div class="dur-prev-val" id="dur-preview">${m?.duration || '2h 30m'}</div></div>
+    </div>
+  </div>
+  <div class="fl"><label>Release Date</label><input class="fi" type="date" id="f-date" value="${m?.realeseDate || ''}"/></div>
+  <div class="fl"><label>Base Price (Rs.)</label><input class="fi" type="number" id="f-amount" value="${m?.amount || ''}" placeholder="200" oninput="syncAmountToNormal(this.value)"/></div>
+  <div class="fl fw"><label>Poster URL (portrait 2:3 — movie cards)</label><input class="fi" type="url" id="f-poster" value="${m?.posterUrl || ''}" placeholder="https://image.tmdb.org/t/p/w500/..."/>${m?.posterUrl ? `<img src="${m.posterUrl}" style="height:70px;margin-top:6px;border-radius:6px;object-fit:cover" onerror="this.style.display='none'"/>` : ''}</div>
+  <div class="fl fw"><label>Banner URL (landscape 16:9 — hero slideshow)</label><input class="fi" type="url" id="f-banner" value="${m?.bannerUrl || ''}" placeholder="https://image.tmdb.org/t/p/original/..."/>${m?.bannerUrl ? `<img src="${m.bannerUrl}" style="height:50px;width:100%;margin-top:6px;border-radius:6px;object-fit:cover" onerror="this.style.display='none'"/>` : ''}</div>
+  <div class="fl fw"><label>Description</label><textarea class="ft" id="f-desc" placeholder="Movie synopsis...">${m?.description || ''}</textarea></div>
+  <div class="fl fw"><label>Seat Pricing</label>
+    <div class="price-row">
+      <div class="price-box" style="border-color:rgba(0,212,170,.3)"><div class="price-lbl" style="color:var(--teal)">NORMAL</div><input type="number" class="price-val" id="f-price-normal" value="${pN}" style="color:var(--teal)" oninput="autoCalcPrices('normal')"/><div class="price-hint">Base price</div></div>
+      <div class="price-box" style="border-color:rgba(155,95,255,.3)"><div class="price-lbl" style="color:var(--purple)">GOLD</div><input type="number" class="price-val" id="f-price-gold" value="${pG}" style="color:var(--purple)" oninput="autoCalcPrices('gold')"/><div class="price-hint">1.5x normal</div></div>
+      <div class="price-box" style="border-color:rgba(255,184,0,.3)"><div class="price-lbl" style="color:var(--gold)">RECLINER</div><input type="number" class="price-val" id="f-price-recliner" value="${pR}" style="color:var(--gold)" oninput="autoCalcPrices('recliner')"/><div class="price-hint">2x normal</div></div>
+    </div>
+  </div>
+</div>`;
+    }
+    function openAddMovie() { document.getElementById('formTitle').textContent = 'Add New Movie'; document.getElementById('formBody').innerHTML = mFormHTML() + `<div class="modal-ft"><button class="btn btn-red btn-lg" onclick="submitMovie()">Add Movie</button><button class="btn btn-ghost btn-lg" onclick="closeOv('formOv')">Cancel</button></div>`; updateDurPreview(); openOv('formOv') }
+    function editMovie(id) { const m = data.movies.find(x => x.id == id); if (!m) return; document.getElementById('formTitle').textContent = 'Edit Movie'; document.getElementById('formBody').innerHTML = mFormHTML(m) + `<div class="modal-ft"><button class="btn btn-red btn-lg" onclick="updateMovie(${id})">Save Changes</button><button class="btn btn-ghost btn-lg" onclick="closeOv('formOv')">Cancel</button></div>`; updateDurPreview(); openOv('formOv') }
+    async function submitMovie() { const payload = { movieName: gv('f-title'), language: gv('f-lang'), genre: gv('f-genre'), duration: getDur(), realeseDate: gv('f-date'), posterUrl: gv('f-poster'), bannerUrl: gv('f-banner'), description: gv('f-desc'), amount: parseFloat(gv('f-amount')) || 0 }; if (!payload.movieName) { toast('Movie title required', 'err'); return } const r = await api('POST', '/api/movie/create', payload); if (r.ok) { savePricing(r.data?.id); toast('Movie added!', 'ok'); closeOv('formOv'); await loadAll(); renderMovies() } else toast(r.data?.message || 'Failed', 'err') }
+    async function updateMovie(id) { const payload = { id, movieName: gv('f-title'), language: gv('f-lang'), genre: gv('f-genre'), duration: getDur(), realeseDate: gv('f-date'), posterUrl: gv('f-poster'), bannerUrl: gv('f-banner'), description: gv('f-desc'), amount: parseFloat(gv('f-amount')) || 0 }; const r = await api('PUT', `/api/movie/update/${id}`, payload); if (r.ok) { savePricing(id); toast('Movie updated!', 'ok'); closeOv('formOv'); await loadAll(); renderMovies() } else toast(r.data?.message || 'Failed', 'err') }
+
+    /* ── THEATERS ── */
+    function renderTheaters() {
+      document.getElementById('mainArea').innerHTML = `
+  <div class="pg-hd"><div><div class="pg-title">Venues</div><div class="pg-sub">${data.theaters.length} venues</div></div><button class="btn btn-red" onclick="openAddTheater()">+ Add Theater</button></div>
+  <div class="panel"><div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Name</th><th>City</th><th>Address</th><th>Screens</th><th>Actions</th></tr></thead>
+    <tbody>${data.theaters.length ? data.theaters.map(t => `<tr>
+      <td><span class="td-mono" style="color:var(--teal)">#${t.id}</span></td>
+      <td><div class="td-name">${t.name || '—'}</div></td>
+      <td><span class="tag tag-teal">${t.city || '—'}</span></td>
+      <td style="color:var(--txt2);font-size:12px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.address || '—'}</td>
+      <td><span class="tag">${t.totalScreen || '—'}</span></td>
+      <td><div class="td-actions"><button class="btn btn-blue btn-sm" onclick="viewScreensForTheater(${t.id},'${esc(t.name)}')">Screens</button><button class="btn btn-danger btn-sm" onclick="deleteItem('theater',${t.id},'${esc(t.name || 'Theater')}')">Del</button></div></td>
+    </tr>`).join('') : `<tr><td colspan="6"><div class="td-empty"><div class="empty-ico">🏛️</div><p>No theaters yet.</p></div></td></tr>`}
+    </tbody>
+  </table></div></div>`;
+    }
+    function viewScreensForTheater(id, name) { showSection('screens', document.getElementById('nav-screens')); renderScreens(id, name) }
+    function openAddTheater() {
+      document.getElementById('formTitle').textContent = 'Add Theater';
+      document.getElementById('formBody').innerHTML = `<div class="form-grid">
+    <div class="fl fw"><label>Theater Name *</label><input class="fi" type="text" id="f-name" placeholder="e.g. PVR Cinemas"/></div>
+    <div class="fl"><label>City *</label><input class="fi" type="text" id="f-city" placeholder="Mumbai"/></div>
+    <div class="fl"><label>Total Screens</label><input class="fi" type="number" id="f-screens" placeholder="5"/></div>
+    <div class="fl fw"><label>Address</label><input class="fi" type="text" id="f-addr" placeholder="Full address"/></div>
+  </div><div class="modal-ft"><button class="btn btn-red btn-lg" onclick="submitTheater()">Add Theater</button><button class="btn btn-ghost btn-lg" onclick="closeOv('formOv')">Cancel</button></div>`;
+      openOv('formOv');
+    }
+    async function submitTheater() { const payload = { name: gv('f-name'), city: gv('f-city'), totalScreen: String(parseInt(gv('f-screens')) || 1), address: gv('f-addr') }; if (!payload.name) { toast('Name required', 'err'); return } const r = await api('POST', '/api/theater/create', payload); if (r.ok) { toast('Theater added!', 'ok'); closeOv('formOv'); await loadAll(); renderTheaters() } else toast(r.data?.message || 'Failed', 'err') }
+
+    /* ── SCREENS ── */
+    let screenFilterId = null, screenFilterName = 'All Theaters';
+    async function renderScreens(fId, fName) {
+      if (fId !== undefined) { screenFilterId = fId; screenFilterName = fName || 'Theater' }
+      const r = await api('GET', screenFilterId ? `/api/screen/theater/${screenFilterId}` : '/api/screen/list');
+      const screens = (r.ok && Array.isArray(r.data)) ? r.data : data.screens;
+      if (r.ok && Array.isArray(r.data)) { data.screens = r.data; document.getElementById('cnt-sc').textContent = data.screens.length }
+      const tOpts = data.theaters.map(t => `<option value="${t.id}" ${screenFilterId == t.id ? 'selected' : ''}>${t.name} (ID:${t.id})</option>`).join('');
+      document.getElementById('mainArea').innerHTML = `
+  <div class="pg-hd">
+    <div><div class="pg-title">Screens${screenFilterId ? ` — ${screenFilterName}` : ''}</div><div class="pg-sub">${screens.length} screen(s)${screenFilterId ? ` &nbsp; <a href="#" onclick="renderScreens(null,'All Theaters')" style="color:var(--teal)">Show all</a>` : ''}</div></div>
+    <div style="display:flex;gap:8px">
+      <select style="background:var(--panel2);border:1px solid var(--edge2);color:var(--txt);padding:9px 12px;border-radius:10px;font-size:13px;outline:none;font-family:var(--B)" onchange="renderScreens(this.value?Number(this.value):null,this.options[this.selectedIndex].text.split(' (')[0])">
+        <option value="">All Theaters</option>${tOpts}
+      </select>
+      <button class="btn btn-red" onclick="openAddScreen()">+ Add Screen</button>
+    </div>
+  </div>
+  <div class="info-box" style="margin-bottom:18px"><span style="font-size:18px">💡</span><div><strong style="color:var(--txt)">Screen ID</strong> is needed when creating a Show. Note the ID in gold below.</div></div>
+  <div class="panel"><div class="table-wrap"><table>
+    <thead><tr><th>Screen ID</th><th>Name</th><th>Theater</th><th>City</th><th>Type</th><th>Seats</th><th>Actions</th></tr></thead>
+    <tbody>${screens.length ? screens.map(s => `<tr>
+      <td><span style="font-family:var(--M);font-size:15px;font-weight:700;color:var(--gold)">#${s.id}</span></td>
+      <td><div class="td-name">${s.screenName || '—'}</div></td>
+      <td>${s.theater?.name || '—'} <span class="td-mono" style="color:var(--teal)">#${s.theater?.id || '?'}</span></td>
+      <td><span class="tag tag-teal">${s.theater?.city || '—'}</span></td>
+      <td><span class="tag ${s.screenType === 'IMAX' ? 'tag-blue' : s.screenType === '4DX' ? 'tag-purple' : ''}">${s.screenType || 'STANDARD'}</span></td>
+      <td><span class="td-mono">${s.totalSeats || '—'}</span></td>
+      <td><div class="td-actions"><button class="btn btn-gold btn-sm" onclick="openManageSeats(${s.id},'${esc(s.screenName)}',${s.totalSeats || 100})">Seats</button><button class="btn btn-danger btn-sm" onclick="deleteScreen(${s.id},'${esc(s.screenName)}')">Del</button></div></td>
+    </tr>`).join('') : `<tr><td colspan="7"><div class="td-empty"><div class="empty-ico">🖥️</div><p>No screens yet.</p></div></td></tr>`}
+    </tbody>
+  </table></div></div>`;
+      return Promise.resolve();
+    }
+    function openAddScreen() {
+      const opts = data.theaters.map(t => `<option value="${t.id}" ${screenFilterId == t.id ? 'selected' : ''}>${t.name} — ${t.city} (ID:${t.id})</option>`).join('');
+      document.getElementById('formTitle').textContent = 'Add Screen';
+      document.getElementById('formBody').innerHTML = `<div class="form-grid">
+    <div class="fl fw"><label>Theater *</label><select class="fs" id="f-theater-id"><option value="">— Select Theater —</option>${opts}</select></div>
+    <div class="fl"><label>Screen Name *</label><input class="fi" type="text" id="f-screen-name" placeholder="Screen 1 / Audi 1"/></div>
+    <div class="fl"><label>Screen Type</label><select class="fs" id="f-screen-type"><option value="STANDARD">Standard</option><option value="IMAX">IMAX</option><option value="4DX">4DX</option><option value="3D">3D</option><option value="DOLBY">Dolby Atmos</option><option value="SCREEN_X">ScreenX</option></select></div>
+    <div class="fl"><label>Total Seats</label><input class="fi" type="number" id="f-total-seats" value="100" min="10" max="500"/></div>
+    <div class="fl fw"><div class="info-box"><span>ℹ️</span><div>Seat prices come from the Movie's price settings (Normal/Gold/Recliner). Set them when adding/editing a movie.</div></div></div>
+  </div><div class="modal-ft"><button class="btn btn-red btn-lg" onclick="submitScreen()">Create Screen + Seats</button><button class="btn btn-ghost btn-lg" onclick="closeOv('formOv')">Cancel</button></div>`;
+      openOv('formOv');
+    }
+    async function submitScreen() {
+      const theaterId = gv('f-theater-id'), screenName = gv('f-screen-name'), totalSeats = parseInt(gv('f-total-seats')) || 100, screenType = gv('f-screen-type') || 'STANDARD';
+      if (!theaterId) { toast('Select a theater', 'err'); return }
+      if (!screenName) { toast('Screen name required', 'err'); return }
+      const r = await api('POST', '/api/screen/create', { screenName, totalSeats, screenType, theater: { id: parseInt(theaterId) } });
+      if (!r.ok) { toast(r.data?.message || 'Failed', 'err'); return }
+      const screenId = r.data?.id;
+      await api('POST', `/api/seat/screen/${screenId}/generate?total=${totalSeats}`);
+      toast(`Screen "${screenName}" created! (ID: ${screenId}) ✅`, 'ok');
+      closeOv('formOv'); await loadAll(); renderScreens(screenFilterId, screenFilterName);
+    }
+    async function openManageSeats(screenId, screenName, totalSeats) {
+      document.getElementById('formTitle').textContent = `Seats — ${screenName}`;
+      document.getElementById('formBody').innerHTML = `<div class="modal-body">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <span style="font-family:var(--M);font-size:12px;color:var(--txt2)">Screen <strong style="color:var(--gold)">#${screenId}</strong></span>
+      <button class="btn btn-gold btn-sm" onclick="regenerateSeats(${screenId},${totalSeats})">Regenerate Seats</button>
+    </div>
+    <div id="seat-grid-wrap"><div style="text-align:center;padding:24px;color:var(--txt3)">Loading…</div></div>
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--edge)">
+      <div style="font-family:var(--M);font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Add Single Seat</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div class="fl"><label>Seat #</label><input class="fi" type="text" id="f-seat-num" placeholder="A1"/></div>
+        <div class="fl"><label>Type</label><select class="fs" id="f-seat-type"><option value="NORMAL">NORMAL</option><option value="GOLD">GOLD</option><option value="RECLINER">RECLINER</option></select></div>
+        <div class="fl"><label>Price</label><input class="fi" type="number" id="f-seat-price" placeholder="200"/></div>
+      </div>
+      <button class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="addOneSeat(${screenId})">+ Add Seat</button>
+    </div>
+  </div>
+  <div class="modal-ft"><button class="btn btn-ghost btn-lg" onclick="closeOv('formOv')">Close</button></div>`;
+      openOv('formOv'); loadSeatGrid(screenId);
+    }
+    async function loadSeatGrid(screenId) {
+      const r = await api('GET', `/api/seat/screen/${screenId}`);
+      const seats = r.ok && Array.isArray(r.data) ? r.data : [];
+      const wrap = document.getElementById('seat-grid-wrap');
+      if (!seats.length) { wrap.innerHTML = `<div style="text-align:center;padding:20px;color:var(--txt3)">No seats. Use Regenerate or Add below.</div>`; return }
+      const rows = {}; seats.forEach(s => { const row = s.seatNumber?.match(/^([A-Z]+)/)?.[1] || '?'; if (!rows[row]) rows[row] = []; rows[row].push(s) });
+      const tc = { RECLINER: ['var(--gold)', 'rgba(255,184,0,.25)'], GOLD: ['var(--purple)', 'rgba(155,95,255,.25)'], NORMAL: ['var(--teal)', 'rgba(0,212,170,.25)'] };
+      wrap.innerHTML = `<div style="font-family:var(--M);font-size:10px;color:var(--txt3);margin-bottom:8px">${seats.length} seats · <span style="color:var(--gold)">RECLINER</span> / <span style="color:var(--purple)">GOLD</span> / <span style="color:var(--teal)">NORMAL</span> — click to delete</div>
+  <div class="seat-mini">${Object.entries(rows).map(([row, ss]) => `<div class="seat-row-m"><span class="seat-row-lbl">${row}</span>${ss.map(s => { const [c, bg] = tc[s.seattype] || tc.NORMAL; return `<div class="seat-chip" style="color:${c};background:${bg};border-color:${c}" title="${s.seatNumber} ${s.seattype} Rs.${s.baseprice}" onclick="deleteSeatConfirm(${s.id},'${s.seatNumber}',${screenId})">${s.seatNumber.replace(/^[A-Z]+/, '')}</div>` }).join('')}</div>`).join('')}</div>`;
+    }
+    async function regenerateSeats(screenId, totalSeats) { const n = parseInt(prompt(`Regenerate seats. How many?`, totalSeats)); if (!n || n < 1) return; const r = await api('POST', `/api/seat/screen/${screenId}/generate?total=${n}`); if (r.ok) { toast(`${n} seats generated!`, 'ok'); loadSeatGrid(screenId) } else toast('Failed', 'err') }
+    async function addOneSeat(screenId) { const sn = document.getElementById('f-seat-num')?.value?.trim(); const st = document.getElementById('f-seat-type')?.value; const sp = document.getElementById('f-seat-price')?.value?.trim(); if (!sn) { toast('Enter seat number', 'err'); return } const r = await api('POST', `/api/seat/screen/${screenId}/add`, { seatNumber: sn, seattype: st, baseprice: sp || '200' }); if (r.ok) { toast(`Seat ${sn} added`, 'ok'); loadSeatGrid(screenId) } else toast('Failed', 'err') }
+    async function deleteSeatConfirm(seatId, seatNum, screenId) { if (!confirm(`Delete seat ${seatNum}?`)) return; const r = await api('DELETE', `/api/seat/${seatId}`); if (r.ok) { toast(`Seat ${seatNum} deleted`, 'ok'); loadSeatGrid(screenId) } else toast('Failed', 'err') }
+    async function deleteScreen(id, name) { if (!confirm(`Delete screen "${name}"?`)) return; const r = await api('DELETE', `/api/screen/delete/${id}`); if (r.ok) { toast('Screen deleted', 'ok'); await loadAll(); renderScreens(screenFilterId, screenFilterName) } else toast(r.data?.message || 'Failed', 'err') }
+
+    /* ── SHOWS ── */
+    function renderShows() {
+      document.getElementById('mainArea').innerHTML = `
+  <div class="pg-hd"><div><div class="pg-title">Shows</div><div class="pg-sub">${data.shows.length} shows scheduled</div></div><button class="btn btn-red" onclick="openAddShow()">+ Add Show</button></div>
+  <div class="panel"><div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Movie</th><th>Theater · Screen</th><th>Start Time</th><th>Language</th><th>Seats Left</th><th>Actions</th></tr></thead>
+    <tbody>${data.shows.length ? data.shows.map(s => {
+        const av = s.availableSeat?.length ?? '—'; const ac = typeof av === 'number' ? (av > 20 ? 'tag-teal' : av > 0 ? 'tag-gold' : 'tag-red') : ''; return `<tr>
+      <td><span class="td-mono" style="color:var(--purple)">#${s.id}</span></td>
+      <td><div class="td-name">${s.movie?.movieName || '—'}</div></td>
+      <td>${s.screen?.theater?.name || '—'} · <span class="tag">${s.screen?.screenName || ''}</span></td>
+      <td><span class="td-mono">${fmt(s.startTime)}</span></td>
+      <td><span class="tag tag-blue">${s.language || '—'}</span></td>
+      <td><span class="tag ${ac}">${av}</span></td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteShow(${s.id},'${esc(s.movie?.movieName || 'Show')}')">Delete</button></td>
+    </tr>`}).join('') : `<tr><td colspan="7"><div class="td-empty"><div class="empty-ico">🎭</div><p>No shows yet.</p></div></td></tr>`}
+    </tbody>
+  </table></div></div>`;
+    }
+    function openAddShow() {
+      const mOpts = data.movies.map(m => `<option value="${m.id}" data-lang="${m.language || 'Hindi'}" data-dur="${m.duration || ''}">${m.movieName} (${m.language || 'Hindi'}) — ${m.duration || '?'}</option>`).join('');
+      const scOpts = data.screens.length ? data.screens.map(s => `<option value="${s.id}">[#${s.id}] ${s.screenName} (${s.screenType || 'STD'}) — ${s.theater?.name || ''}</option>`).join('') : `<option value="">No screens — add screens first</option>`;
+      document.getElementById('formTitle').textContent = 'Add Show';
+      document.getElementById('formBody').innerHTML = `<div class="form-grid">
+    <div class="fl fw"><label>Movie *</label><select class="fs" id="f-movieId" onchange="onShowMoviePick(this)"><option value="">— Select Movie —</option>${mOpts}</select></div>
+    <div class="fl fw"><label>Screen *</label><select class="fs" id="f-screenId"><option value="">— Select Screen —</option>${scOpts}</select></div>
+    <div class="fl"><label>Language</label><select class="fs" id="f-lang"><option>Hindi</option><option>English</option><option>Tamil</option><option>Telugu</option><option>Malayalam</option></select></div>
+    <div class="fl"><label>Start Time *</label><input class="fi" type="datetime-local" id="f-start" onchange="calcShowEnd()"/></div>
+    <div class="fl fw" id="show-price-section" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:14px;margin-top:4px">
+      <div style="font-size:11px;letter-spacing:2px;color:var(--txt3);margin-bottom:12px;font-weight:700">SEAT PRICING <span style="font-weight:400;letter-spacing:0;color:var(--txt3);font-size:11px">(leave blank to use movie default price)</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--teal);margin-bottom:6px">NORMAL</div>
+          <input class="fi" type="number" id="f-price-normal" placeholder="e.g. 200" min="1" style="border-color:rgba(0,201,167,.3)"/>
+          <div id="f-price-normal-hint" style="font-size:10px;color:var(--txt3);margin-top:4px">Movie default: —</div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#a78bfa;margin-bottom:6px">GOLD</div>
+          <input class="fi" type="number" id="f-price-gold" placeholder="e.g. 350" min="1" style="border-color:rgba(167,139,250,.3)"/>
+          <div id="f-price-gold-hint" style="font-size:10px;color:var(--txt3);margin-top:4px">Movie default: —</div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--gold);margin-bottom:6px">RECLINER</div>
+          <input class="fi" type="number" id="f-price-recliner" placeholder="e.g. 600" min="1" style="border-color:rgba(245,166,35,.3)"/>
+          <div id="f-price-recliner-hint" style="font-size:10px;color:var(--txt3);margin-top:4px">Movie default: —</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="show-end-preview" class="end-prev">Duration: <span id="show-dur-label"></span> &nbsp;·&nbsp; Ends at: <strong id="show-end-label"></strong></div>
+  <div class="modal-ft"><button class="btn btn-red btn-lg" onclick="submitShow()">Add Show</button><button class="btn btn-ghost btn-lg" onclick="closeOv('formOv')">Cancel</button></div>`;
+      openOv('formOv');
+    }
+    function onShowMoviePick(sel) {
+      const opt = sel.options[sel.selectedIndex];
+      const lang = opt.dataset.lang;
+      if (lang) { const ls = document.getElementById('f-lang'); for (let o of ls.options) if (o.value === lang) { ls.value = lang; break } }
+      // Show movie default prices as hints
+      const movieId = parseInt(sel.value);
+      const movie = data.movies.find(m => m.id === movieId);
+      if (movie && movie.amount) {
+        const base = movie.amount;
+        const hn = document.getElementById('f-price-normal-hint');
+        const hg = document.getElementById('f-price-gold-hint');
+        const hr = document.getElementById('f-price-recliner-hint');
+        if (hn) hn.textContent = 'Movie default: ₹' + base;
+        if (hg) hg.textContent = 'Movie default: ₹' + (base * 1.5);
+        if (hr) hr.textContent = 'Movie default: ₹' + (base * 2);
+      }
+      calcShowEnd();
+    }
+    function calcShowEnd() { const sel = document.getElementById('f-movieId'), sv = document.getElementById('f-start')?.value; if (!sel || !sv) return; const opt = sel.options[sel.selectedIndex], dur = opt?.dataset?.dur || ''; if (!dur) return; let mins = 0; const hm = dur.match(/(\d+)\s*h/), mm = dur.match(/(\d+)\s*m/); if (hm) mins += parseInt(hm[1]) * 60; if (mm) mins += parseInt(mm[1]); if (!mins) return; const end = new Date(new Date(sv).getTime() + mins * 60000); const prev = document.getElementById('show-end-preview'); prev.style.display = 'block'; prev.dataset.endiso = end.toISOString().slice(0, 16); document.getElementById('show-dur-label').textContent = dur; document.getElementById('show-end-label').textContent = end.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }) }
+    async function submitShow() {
+      const movieId = parseInt(gv('f-movieId')), screenId = parseInt(gv('f-screenId')), startTime = gv('f-start'), language = gv('f-lang');
+      if (!movieId) { toast('Select a movie', 'err'); return } if (!screenId) { toast('Select a screen', 'err'); return } if (!startTime) { toast('Start time required', 'err'); return }
+      const prev = document.getElementById('show-end-preview'); const endTime = prev?.dataset?.endiso || null;
+      const pn = parseFloat(gv('f-price-normal'));
+      const pg = parseFloat(gv('f-price-gold'));
+      const pr = parseFloat(gv('f-price-recliner'));
+      const priceNormal = (!isNaN(pn) && pn > 0) ? pn : null;
+      const priceGold = (!isNaN(pg) && pg > 0) ? pg : null;
+      const priceRecliner = (!isNaN(pr) && pr > 0) ? pr : null;
+      const r = await api('POST', '/api/show/create', { movie: { id: movieId }, screen: { id: screenId }, language, startTime: startTime + (startTime.length === 16 ? ':00' : ''), endTime: endTime ? (endTime + (endTime.length === 16 ? ':00' : '')) : null, priceNormal, priceGold, priceRecliner });
+      if (r.ok) { toast('Show added!', 'ok'); closeOv('formOv'); await loadAll(); renderShows() } else toast(r.data?.message || 'Failed', 'err')
+    }
+    async function deleteShow(id, name) {
+      document.getElementById('deleteMsg').innerHTML = `Delete show for <strong style="color:var(--txt)">${name}</strong>? This also deletes all associated seats and bookings.`;
+      document.getElementById('deleteConfirmBtn').onclick = async () => { const r = await api('DELETE', `/api/show/delete/${id}`); if (r.ok) { toast('Show deleted', 'ok'); closeOv('deleteOv'); await loadAll(); renderShows() } else toast(r.data?.message || 'Failed', 'err') };
+      openOv('deleteOv');
+    }
+
+    /* ── USERS ── */
+    function renderUsers() {
+      document.getElementById('mainArea').innerHTML = `
+  <div class="pg-hd"><div><div class="pg-title">Users</div><div class="pg-sub">${data.users.length} members</div></div><button class="btn btn-red" onclick="openAddUser()">+ Add User</button></div>
+  <div class="panel"><div class="table-wrap"><table>
+    <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Actions</th></tr></thead>
+    <tbody>${data.users.length ? data.users.map(u => `<tr>
+      <td><span class="td-mono" style="color:var(--blue)">#${u.id}</span></td>
+      <td><div class="td-name">${u.username || u.name || '—'}</div></td>
+      <td><span class="td-mono" style="font-size:12px">${u.email || '—'}</span></td>
+      <td class="td-mono">${u.phoneNumber || u.phonenumber || '—'}</td>
+      <td><span class="tag ${u.role?.[0]?.name === 'ADMIN' ? 'tag-gold' : ''}">${u.role?.[0]?.name || 'USER'}</span></td>
+      <td><div class="td-actions"><button class="btn btn-blue btn-sm" onclick="viewUserBookings(${u.id})">Bookings</button><button class="btn btn-danger btn-sm" onclick="deleteItem('user',${u.id},'${esc(u.username || 'User')}')">Del</button></div></td>
+    </tr>`).join('') : `<tr><td colspan="6"><div class="td-empty"><div class="empty-ico">👥</div><p>No users yet.</p></div></td></tr>`}
+    </tbody>
+  </table></div></div>`;
+    }
+    function openAddUser() {
+      document.getElementById('formTitle').textContent = 'Add User';
+      document.getElementById('formBody').innerHTML = `<div class="form-grid">
+    <div class="fl fw"><label>Full Name *</label><input class="fi" type="text" id="f-name" placeholder="John Doe"/></div>
+    <div class="fl"><label>Email *</label><input class="fi" type="email" id="f-email" placeholder="john@example.com"/></div>
+    <div class="fl"><label>Phone *</label><input class="fi" type="tel" id="f-phone" placeholder="9876543210"/></div>
+    <div class="fl fw"><label>Password *</label><input class="fi" type="password" id="f-pass" placeholder="Min 8 characters"/></div>
+  </div><div class="modal-ft"><button class="btn btn-red btn-lg" onclick="submitUser()">Create User</button><button class="btn btn-ghost btn-lg" onclick="closeOv('formOv')">Cancel</button></div>`;
+      openOv('formOv');
+    }
+    async function submitUser() { const payload = { username: gv('f-name'), email: gv('f-email'), phoneNumber: gv('f-phone'), password: gv('f-pass') }; if (!payload.username) { toast('Name required', 'err'); return } if (!payload.email) { toast('Email required', 'err'); return } if (!payload.phoneNumber || payload.phoneNumber.trim().length < 10) { toast('Phone required (10 digits)', 'err'); return } if (!payload.password) { toast('Password required', 'err'); return } const r = await api('POST', '/api/user/create', payload); if (r.ok) { toast('User created! ID: ' + r.data?.id, 'ok'); closeOv('formOv'); await loadAll(); renderUsers() } else toast(r.data?.message || 'Failed', 'err') }
+    async function viewUserBookings(userId) { const r = await api('GET', `/api/booking/user/${userId}`); const b = r.ok && Array.isArray(r.data) ? r.data : []; document.getElementById('formTitle').textContent = `Bookings — User #${userId}`; document.getElementById('formBody').innerHTML = `<div class="modal-body">${b.length ? b.map(bk => `<div style="background:var(--bg2);border:1px solid var(--edge);border-radius:10px;padding:12px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px"><strong>${bk.show?.movie?.movieName || 'Movie'}</strong><span style="font-family:var(--M);font-size:11px;color:var(--gold)">${bk.bookingNumber || ''}</span></div><div style="font-size:13px;color:var(--txt2)">${bk.show?.screen?.theater?.name || ''} · <span style="color:var(--teal)">Rs.${bk.totalAmount || 0}</span> · <span class="tag ${bk.status === 'CONFIRMED' ? 'tag-teal' : 'tag-red'}">${bk.status || '—'}</span></div></div>`).join('') : `<div style="text-align:center;padding:32px;color:var(--txt3)">No bookings.</div>`}</div><div class="modal-ft"><button class="btn btn-ghost btn-lg" onclick="closeOv('formOv')">Close</button></div>`; openOv('formOv') }
+
+    /* ── BOOKINGS ── */
+    function renderBookings() {
+      document.getElementById('mainArea').innerHTML = `
+  <div class="pg-hd"><div><div class="pg-title">Bookings</div><div class="pg-sub">Search by User ID</div></div></div>
+  <div class="panel">
+    <div class="panel-hd"><div class="panel-title">Search Bookings</div>
+      <div style="display:flex;gap:8px"><input type="number" id="fetchUserId" placeholder="User ID" style="background:var(--bg2);border:1.5px solid var(--edge2);border-radius:10px;padding:9px 14px;color:var(--txt);font-family:var(--B);font-size:13px;outline:none;width:130px"/><button class="btn btn-red" onclick="fetchAdminBookings()">Search</button></div>
+    </div>
+    <div id="adminBookingsTable"><div style="text-align:center;padding:52px;color:var(--txt3)"><div style="font-size:36px;margin-bottom:12px">🔍</div><div style="font-family:var(--M);font-size:11px;letter-spacing:2px">ENTER A USER ID</div></div></div>
+  </div>`;
+    }
+    async function fetchAdminBookings() { const id = document.getElementById('fetchUserId').value; if (!id) return; document.getElementById('adminBookingsTable').innerHTML = `<div style="text-align:center;padding:32px;color:var(--txt2)">Loading…</div>`; const r = await api('GET', `/api/booking/user/${id}`); const b = r.ok && Array.isArray(r.data) ? r.data : []; document.getElementById('adminBookingsTable').innerHTML = `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Booking #</th><th>Movie</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead><tbody>${b.length ? b.map(bk => `<tr><td class="td-mono">#${bk.id}</td><td><span style="font-family:var(--M);color:var(--gold)">${bk.bookingNumber || '—'}</span></td><td>${bk.show?.movie?.movieName || '—'}</td><td><span style="color:var(--teal);font-family:var(--M)">Rs.${bk.totalAmount || 0}</span></td><td><span class="tag ${(bk.status === 'CONFIRMED' || bk.Status === 'CONFIRMED') ? 'tag-teal' : 'tag-red'}">${bk.status || bk.Status || '—'}</span></td><td>${(bk.status === 'CONFIRMED' || bk.Status === 'CONFIRMED') ? `<button class="btn btn-danger btn-sm" onclick="cancelBookingAdmin(${bk.id})">Cancel</button>` : '—'}</td></tr>`).join('') : `<tr><td colspan="6"><div class="td-empty"><div class="empty-ico">📭</div><p>No bookings for User #${id}</p></div></td></tr>`}</tbody></table></div>` }
+    async function cancelBookingAdmin(id) { if (!confirm('Cancel booking #' + id + '?')) return; const r = await api('PUT', `/api/booking/cancel/${id}`); if (r.ok) { toast('Booking cancelled', 'ok'); fetchAdminBookings() } else toast(r.data?.message || 'Failed', 'err') }
+
+    /* ── API CONFIG ── */
+    function renderAPI() {
+      document.getElementById('mainArea').innerHTML = `
+  <div class="pg-hd"><div><div class="pg-title">API Config</div><div class="pg-sub">Backend connection & reference</div></div></div>
+  <div class="panel" style="margin-bottom:18px">
+    <div class="panel-hd"><div class="panel-title">Backend URL</div></div>
+    <div style="padding:20px;display:flex;gap:10px;flex-wrap:wrap">
+      <div class="fl" style="flex:1;min-width:200px"><label>Base URL</label><input class="fi" type="url" id="apiUrl" value="${BASE}"/></div>
+      <div style="display:flex;gap:8px;align-items:flex-end"><button class="btn btn-red" onclick="testConnection()">Test</button><button class="btn btn-ghost" onclick="loadAll()">Reload Data</button></div>
+    </div>
+  </div>
+  <div class="panel" style="margin-bottom:18px">
+    <div class="panel-hd"><div class="panel-title">API Reference</div></div>
+    <div>${[['GET', 'var(--teal)', '/api/movie/list', 'List movies'], ['POST', 'var(--blue)', '/api/movie/create', 'Create movie'], ['GET', 'var(--teal)', '/api/theater/list', 'List theaters'], ['POST', 'var(--blue)', '/api/theater/create', 'Create theater'], ['GET', 'var(--teal)', '/api/screen/list', 'List screens'], ['POST', 'var(--blue)', '/api/screen/create', 'Create screen'], ['GET', 'var(--teal)', '/api/show/list', 'List shows'], ['POST', 'var(--blue)', '/api/show/create', 'Create show'], ['DELETE', 'var(--red)', '/api/show/delete/{id}', 'Delete show'], ['POST', 'var(--blue)', '/api/booking/create', 'Create booking'], ['GET', 'var(--teal)', '/api/booking/user/{id}', 'User bookings'], ['PUT', 'var(--gold)', '/api/booking/cancel/{id}', 'Cancel booking'], ['GET', 'var(--teal)', '/api/user/list', 'List users'], ['POST', 'var(--blue)', '/api/user/create', 'Create user'], ['POST', 'var(--blue)', '/api/user/login', 'Login']].map(([m, c, p, d]) => `<div style="display:grid;grid-template-columns:56px 220px 1fr;gap:12px;padding:9px 20px;border-top:1px solid var(--edge);align-items:center"><span style="font-family:var(--M);font-size:10px;color:${c};font-weight:600">${m}</span><code style="font-family:var(--M);font-size:12px;color:var(--txt)">${p}</code><span style="font-size:12px;color:var(--txt2)">${d}</span></div>`).join('')}</div>
+  </div>
+  <div class="panel">
+    <div class="panel-hd"><div class="panel-title">Sample Payload</div></div>
+    <div style="padding:16px 20px;font-family:var(--M);font-size:12px;color:var(--teal);background:var(--bg);border-radius:0 0 18px 18px;line-height:1.9">POST /api/booking/create<br>{"userId":1,"showId":1,"seatId":[1,2],"paymentMethod":"UPI"}</div>
+  </div>`;
+    }
+    async function testConnection() { const nu = document.getElementById('apiUrl')?.value?.trim(); if (nu) BASE = nu.replace(/\/$/, ''); const t0 = Date.now(); const r = await api('GET', '/api/movie/list'); if (r.ok) { setConn(true, Date.now() - t0); toast(`Connected! ${r.data.length} movies found`, 'ok') } else { setConn(false, 0); toast('Cannot connect to ' + BASE, 'err') } }
+
+    /* ── DELETE ── */
+    function deleteItem(type, id, name) {
+      document.getElementById('deleteMsg').innerHTML = `Delete <strong style="color:var(--txt)">${name}</strong>? This cannot be undone.`;
+      document.getElementById('deleteConfirmBtn').onclick = async () => { const paths = { movie: `/api/movie/delete/${id}`, theater: `/api/theater/delete/${id}`, user: `/api/user/delete/${id}` }; const r = await api('DELETE', paths[type]); if (r.ok) { toast(`${name} deleted`, 'ok'); closeOv('deleteOv'); await loadAll(); showSection(type + 's', document.getElementById('nav-' + type + 's')) } else toast(r.data?.message || 'Failed', 'err') };
+      openOv('deleteOv');
+    }
+
+    /* ── DURATION ── */
+    function updateDurPreview() { const el = document.getElementById('dur-preview'); if (el) el.textContent = getDur() || '—' }
+    function adjDur(unit, delta) { const el = document.getElementById(unit === 'h' ? 'f-dur-h' : 'f-dur-m'); if (!el) return; let v = parseInt(el.value) || 0; if (unit === 'h') el.value = Math.min(9, Math.max(0, v + delta)); else el.value = Math.min(55, Math.max(0, Math.round((v + delta) / 5) * 5)); updateDurPreview() }
+    function getDur() { const h = parseInt(document.getElementById('f-dur-h')?.value) || 0, m = parseInt(document.getElementById('f-dur-m')?.value) || 0; if (!h && !m) return ''; return (h > 0 ? h + 'h ' : '') + (m > 0 ? m + 'm' : '').trim() }
+    function parseDurToHM(str) { if (!str) return [2, 30]; const hm = str.match(/(\d+)\s*h/), mm = str.match(/(\d+)\s*m/); return [hm ? parseInt(hm[1]) : 0, mm ? parseInt(mm[1]) : 0] }
+
+    /* ── PRICING ── */
+    function syncAmountToNormal(val) { const b = parseFloat(val) || 0; if (!b) return; const n = document.getElementById('f-price-normal'); if (n) { n.value = b; autoCalcPrices('normal') } }
+    function autoCalcPrices(c) { const n = parseFloat(document.getElementById('f-price-normal')?.value) || 0; const g = document.getElementById('f-price-gold'), r = document.getElementById('f-price-recliner'); if (c === 'normal') { if (g) g.value = Math.round(n * 1.5); if (r) r.value = Math.round(n * 2) } }
+    function savePricing(movieId) { if (!movieId) return; data.moviePricing[movieId] = { normal: parseInt(document.getElementById('f-price-normal')?.value) || 200, gold: parseInt(document.getElementById('f-price-gold')?.value) || 350, recl: parseInt(document.getElementById('f-price-recliner')?.value) || 600 } }
+
+    loadAll();
+  </script>
+</body>
+
+</html>

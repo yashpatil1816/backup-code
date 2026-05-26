@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Tickets — TickitFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@900&display=swap');
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --ink: #0A0A12;
+      --ink2: #12121E;
+      --ink3: #1A1A2E;
+      --surface: #1F1F32;
+      --surface2: #272740;
+      --border: rgba(255, 255, 255, 0.06);
+      --border2: rgba(255, 255, 255, 0.12);
+      --txt: #F2F2FA;
+      --txt2: #8A8AAF;
+      --txt3: #45456A;
+      --red: #E8132A;
+      --red2: rgba(232, 19, 42, 0.15);
+      --red-glow: rgba(232, 19, 42, 0.3);
+      --gold: #F5A623;
+      --teal: #00C9A7;
+      --blue: #4C8BFF;
+      --serif: 'Playfair Display', 'Georgia', serif;
+      --sans: 'DM Sans', 'Helvetica Neue', sans-serif
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--ink);
+      color: var(--txt);
+      min-height: 100vh
+    }
+
+    ::-webkit-scrollbar {
+      width: 3px
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--red)
+    }
+
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 900;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      background: rgba(10, 10, 18, 0.97);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border)
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 600;
+      transition: all .18s;
+      text-decoration: none;
+      white-space: nowrap
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 4px 20px var(--red-glow)
+    }
+
+    .btn-red:hover {
+      background: #c4001f;
+      transform: translateY(-1px)
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--txt);
+      border: 1px solid var(--border2)
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.12)
+    }
+
+    .btn-lg {
+      padding: 14px 32px;
+      font-size: 15px;
+      border-radius: 12px
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 12px;
+      border-radius: 8px
+    }
+
+    .btn:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+      transform: none !important
+    }
+
+    /* STEPS */
+    .steps {
+      background: var(--ink2);
+      border-bottom: 1px solid var(--border);
+      margin-top: 64px;
+      padding: 0 28px
+    }
+
+    .steps-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: stretch
+    }
+
+    .step-tab {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 18px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--txt3);
+      border-bottom: 3px solid transparent;
+      cursor: default;
+      transition: .2s;
+      flex-shrink: 0
+    }
+
+    .step-tab .snum {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      transition: .2s
+    }
+
+    .step-tab.active {
+      color: var(--txt);
+      border-bottom-color: var(--red)
+    }
+
+    .step-tab.active .snum {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff
+    }
+
+    .step-tab.done .snum {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #000
+    }
+
+    .step-tab.done {
+      color: var(--txt2);
+      cursor: pointer !important
+    }
+
+    .step-tab.done:hover {
+      color: var(--txt);
+      background: rgba(255, 255, 255, .04);
+      border-radius: 8px
+    }
+
+    .step-tab.done:hover .snum {
+      transform: scale(1.1);
+      box-shadow: 0 0 10px rgba(0, 255, 212, .4)
+    }
+
+    .step-sep {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--border2);
+      font-size: 18px;
+      padding: 0 2px
+    }
+
+    /* LAYOUT */
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 28px;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 24px;
+      align-items: start
+    }
+
+    .side-col {
+      position: sticky;
+      top: 86px
+    }
+
+    /* MOVIE BANNER */
+    .movie-banner {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      position: relative
+    }
+
+    .mb-img {
+      width: 100%;
+      height: 180px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .mb-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(.65)
+    }
+
+    .mb-img-grad {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, var(--surface) 0%, transparent 50%, var(--surface) 100%), linear-gradient(to top, var(--surface) 0%, transparent 60%)
+    }
+
+    .mb-content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      padding: 18px 20px;
+      gap: 14px
+    }
+
+    .mb-poster {
+      width: 72px;
+      height: 100px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--border2);
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .6)
+    }
+
+    .mb-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover
+    }
+
+    .mb-title {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #fff
+    }
+
+    .mb-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap
+    }
+
+    .mb-tag {
+      background: rgba(255, 255, 255, .12);
+      color: rgba(255, 255, 255, .8);
+      font-size: 11px;
+      padding: 2px 9px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, .15)
+    }
+
+    /* PANEL */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 18px;
+      padding: 22px 24px;
+      margin-bottom: 18px
+    }
+
+    .panel-title {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      color: var(--txt)
+    }
+
+    /* SLOTS */
+    .slots-grid {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .slot {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border2);
+      background: transparent;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--txt2);
+      cursor: pointer;
+      transition: .15s
+    }
+
+    .slot:hover {
+      border-color: var(--red);
+      color: var(--txt)
+    }
+
+    .slot.on {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+      box-shadow: 0 4px 12px var(--red-glow)
+    }
+
+    .slot.full {
+      opacity: .3;
+      cursor: not-allowed;
+      pointer-events: none
+    }
+
+    .slot-avail {
+      font-size: 10px;
+      color: rgba(255, 255, 255, .6);
+      display: block;
+      margin-top: 1px
+    }
+
+    /* SEATS */
+    .seat-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 18px
+    }
+
+    .screen-area {
+      margin-bottom: 36px;
+      text-align: center
+    }
+
+    .screen-arc {
+      width: 75%;
+      margin: 0 auto;
+      height: 40px;
+      border: 3px solid;
+      border-color: var(--red) transparent transparent transparent;
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center
+    }
+
+    .screen-arc::before {
+      content: 'S C R E E N';
+      position: absolute;
+      top: -22px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: var(--txt3)
+    }
+
+    .screen-glow {
+      width: 70%;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, var(--red), transparent);
+      border-radius: 2px;
+      margin: 8px auto 0;
+      box-shadow: 0 0 20px var(--red-glow)
+    }
+
+    .seat-legend {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap
+    }
+
+    .leg {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--txt2)
+    }
+
+    .leg-box {
+      width: 20px;
+      height: 18px;
+      border-radius: 5px
+    }
+
+    .seat-area {
+      overflow-x: auto;
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: center
+    }
+
+    .seat-stage {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0 auto
+    }
+
+    .seat-row-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center
+    }
+
+    .row-label {
+      width: 22px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--txt3);
+      text-align: center;
+      flex-shrink: 0;
+      font-family: var(--serif)
+    }
+
+    .seats {
+      display: flex;
+      gap: 5px;
+      align-items: center
+    }
+
+    .seat {
+      width: 32px;
+      height: 28px;
+      border-radius: 6px 6px 3px 3px;
+      border: none;
+      cursor: pointer;
+      font-size: 0;
+      transition: all .12s;
+      position: relative;
+      flex-shrink: 0
+    }
+
+    .seat::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 2px;
+      right: 2px;
+      height: 10px;
+      border-radius: 4px 4px 0 0;
+      background: rgba(255, 255, 255, .08)
+    }
+
+    .seat.avail {
+      background: var(--surface2);
+      border: 1.5px solid var(--border2)
+    }
+
+    .seat.avail:hover {
+      background: rgba(232, 19, 42, .2);
+      border-color: var(--red);
+      transform: scale(1.1)
+    }
+
+    .seat.selected {
+      background: var(--red);
+      border: 1.5px solid var(--red);
+      transform: scale(1.05)
+    }
+
+    .seat.selected::before {
+      background: rgba(255, 255, 255, .2)
+    }
+
+    .seat.booked {
+      background: rgba(120, 20, 20, 0.35);
+      border: 1.5px solid rgba(200, 40, 40, 0.3);
+      cursor: not-allowed;
+      opacity: .85
+    }
+
+    .seat.booked::after {
+      content: '✕';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: rgba(255, 100, 100, .5);
+      font-weight: 700
+    }
+
+    .seat.premium.avail {
+      background: rgba(245, 166, 35, .08);
+      border-color: rgba(245, 166, 35, .3)
+    }
+
+    .seat.premium.avail:hover {
+      background: rgba(245, 166, 35, .2);
+      border-color: var(--gold)
+    }
+
+    .seat.premium.selected {
+      background: var(--gold);
+      border-color: var(--gold)
+    }
+
+    .seat.gold-seat.avail {
+      background: rgba(167, 139, 250, .08);
+      border-color: rgba(167, 139, 250, .3)
+    }
+
+    .seat.gold-seat.avail:hover {
+      background: rgba(167, 139, 250, .2);
+      border-color: #a78bfa
+    }
+
+    .seat.gold-seat.selected {
+      background: #a78bfa;
+      border-color: #a78bfa
+    }
+
+    .aisle {
+      width: 16px;
+      flex-shrink: 0
+    }
+
+    .col-nums {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      padding: 0 0 6px 30px
+    }
+
+    .col-num {
+      width: 32px;
+      text-align: center;
+      font-size: 10px;
+      color: var(--txt3);
+      font-weight: 600;
+      flex-shrink: 0
+    }
+
+    .col-aisle {
+      width: 16px;
+      flex-shrink: 0
+    }
+
+    .tier-label {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--txt3);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin: 6px 0 4px
+    }
+
+    .ticket-box {
+      background: var(--ink2);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-top: 16px
+    }
+
+    .tb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .tb-row:last-child {
+      border-bottom: none
+    }
+
+    .tb-lbl {
+      color: var(--txt2)
+    }
+
+    .tb-val {
+      font-weight: 600
+    }
+
+    .tb-seats {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap
+    }
+
+    .seat-badge {
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 6px
+    }
+
+    .tb-total .tb-lbl {
+      font-weight: 700;
+      color: var(--txt);
+      font-size: 15px
+    }
+
+    .tb-total .tb-val {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--teal)
+    }
+
+    /* SIDEBAR */
+    .summary {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 16px
+    }
+
+    .sum-title {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .sum-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 11px;
+      gap: 10px
+    }
+
+    .sum-lbl {
+      color: var(--txt2)
+    }
+
+    .sum-val {
+      font-weight: 600;
+      text-align: right;
+      max-width: 160px
+    }
+
+    .sum-div {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 14px 0
+    }
+
+    .sum-total .sum-lbl {
+      font-weight: 700;
+      color: var(--txt);
+      font-size: 15px
+    }
+
+    .sum-total .sum-val {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--red)
+    }
+
+    /* CONFIRM */
+    .confirm-box {
+      text-align: center;
+      padding: 40px 20px
+    }
+
+    .c-icon {
+      width: 80px;
+      height: 80px;
+      background: rgba(0, 201, 167, .1);
+      border: 2px solid var(--teal);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      margin: 0 auto 20px
+    }
+
+    .c-title {
+      font-family: var(--serif);
+      font-size: 30px;
+      font-weight: 700;
+      margin-bottom: 8px
+    }
+
+    .c-num {
+      font-family: monospace;
+      font-size: 15px;
+      background: var(--ink2);
+      padding: 8px 20px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-bottom: 22px;
+      color: var(--gold);
+      letter-spacing: 1px;
+      border: 1px solid var(--border2)
+    }
+
+    .c-table {
+      background: var(--ink2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      text-align: left;
+      margin-bottom: 22px
+    }
+
+    .c-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 11px 16px;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .c-row:last-child {
+      border-bottom: none
+    }
+
+    .c-lbl {
+      color: var(--txt2)
+    }
+
+    .c-val {
+      font-weight: 600
+    }
+
+    /* TOAST */
+    .tw {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .t {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 13px;
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      min-width: 240px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .6);
+      animation: tIn .3s ease
+    }
+
+    .t.ok {
+      border-left: 3px solid var(--teal)
+    }
+
+    .t.err {
+      border-left: 3px solid var(--red)
+    }
+
+    .t.info {
+      border-left: 3px solid var(--blue)
+    }
+
+    @keyframes tIn {
+      from {
+        transform: translateX(60px);
+        opacity: 0
+      }
+
+      to {
+        transform: none;
+        opacity: 1
+      }
+    }
+
+    @keyframes tOut {
+      to {
+        transform: translateX(60px);
+        opacity: 0
+      }
+    }
+
+    @media(max-width:860px) {
+      .page {
+        grid-template-columns: 1fr
+      }
+
+      .side-col {
+        position: static
+      }
+
+      .page {
+        padding: 20px
+      }
+    }
+
+    @media(max-width:560px) {
+      .nav {
+        padding: 0 16px;
+        height: 58px
+      }
+
+      .page {
+        padding: 16px
+      }
+
+      .seat {
+        width: 26px;
+        height: 22px
+      }
+
+      .seats {
+        gap: 4px
+      }
+
+      .aisle {
+        width: 10px
+      }
+
+      .col-num {
+        width: 26px
+      }
+
+      .seat::before {
+        display: none
+      }
+
+      .col-nums {
+        padding-left: 30px
+      }
+
+      .btn {
+        min-height: 44px
+      }
+
+      .step-tab span {
+        display: none
+      }
+    }
+
+    /* BRAND */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0
+    }
+
+    .brand-mark::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: #FF1A1A;
+      clip-path: polygon(0 15%, 50% 0, 100% 15%, 100% 85%, 50% 100%, 0 85%);
+      animation: bPulse 3s ease-in-out infinite
+    }
+
+    @keyframes bPulse {
+
+      0%,
+      100% {
+        transform: scale(1)
+      }
+
+      50% {
+        transform: scale(1.08)
+      }
+    }
+
+    .brand-f {
+      position: relative;
+      font-family: 'Unbounded', 'Impact', sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      color: #fff
+    }
+
+    .brand-name {
+      font-family: 'Unbounded', 'Impact', sans-serif;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: #F0F0FF
+    }
+
+    .brand-name em {
+      color: #FF1A1A;
+      font-style: normal
+    }
+
+    /* ── CURSOR (TickitFlow) ── */
+    #cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 99998;
+      pointer-events: none;
+      will-change: transform
+    }
+
+    .c-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #fff;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width .12s, height .12s, background .12s;
+      mix-blend-mode: difference
+    }
+
+    .c-cross {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      transition: opacity .15s
+    }
+
+    .c-cross::before,
+    .c-cross::after {
+      content: '';
+      position: absolute;
+      background: rgba(255, 255, 255, .65);
+      border-radius: 1px;
+      transition: background .15s
+    }
+
+    .c-cross::before {
+      width: 18px;
+      height: 1px;
+      top: 0;
+      left: -9px
+    }
+
+    .c-cross::after {
+      width: 1px;
+      height: 18px;
+      top: -9px;
+      left: 0
+    }
+
+    .c-ring {
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      border: 1px solid rgba(255, 255, 255, .3);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width .22s cubic-bezier(.16, 1, .3, 1), height .22s cubic-bezier(.16, 1, .3, 1), border-color .15s
+    }
+
+    body.hov .c-dot {
+      width: 4px;
+      height: 4px;
+      background: #FF2D55
+    }
+
+    body.hov .c-ring {
+      width: 48px;
+      height: 48px;
+      border-color: rgba(255, 45, 85, .55)
+    }
+
+    body.hov .c-cross::before,
+    body.hov .c-cross::after {
+      background: rgba(255, 45, 85, .5)
+    }
+
+    body.clicking .c-dot {
+      width: 3px;
+      height: 3px
+    }
+
+    body.clicking .c-ring {
+      width: 22px;
+      height: 22px;
+      border-color: rgba(255, 45, 85, .9)
+    }
+
+    body.clicking .c-cross {
+      opacity: 0
+    }
+  </style>
+</head>
+
+<body>
+  <div id="cursor">
+    <div class="c-dot" id="cDot"></div>
+    <div class="c-cross" id="cCross"></div>
+    <div class="c-ring" id="cRing"></div>
+  </div>
+  <nav class="nav">
+    <a class="brand" href="index.html">
+      <div class="brand-mark">
+        <div class="brand-f">T</div>
+      </div>
+      <div class="brand-name">TICKIT<em>FLOW</em></div>
+    </a>
+    <a href="movies.html" class="btn btn-ghost btn-sm">← Back to Movies</a>
+  </nav>
+
+  <!-- ✅ FIXED STEPS BAR: 1 › 2 › 3 › ✓ (no duplicate separators) -->
+  <div class="steps">
+    <div class="steps-inner">
+      <div class="step-tab active" id="st1" onclick="goToStep(1)">
+        <div class="snum">1</div><span>Select Show</span>
+      </div>
+      <div class="step-sep">›</div>
+      <div class="step-tab" id="st2" onclick="goToStep(2)">
+        <div class="snum">2</div><span>Pick Seats</span>
+      </div>
+      <div class="step-sep">›</div>
+      <div class="step-tab" id="st4" onclick="goToStep(4)">
+        <div class="snum">3</div><span>Payment</span>
+      </div>
+      <div class="step-sep">›</div>
+      <div class="step-tab" id="st5">
+        <div class="snum">✓</div><span>Confirm</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="main-col" id="mainCol"></div>
+    <div class="side-col">
+      <div class="summary">
+        <div class="sum-title">🎬 Booking Summary</div>
+        <div class="sum-row"><span class="sum-lbl">Movie</span><span class="sum-val" id="sumMovie">—</span></div>
+        <div class="sum-row"><span class="sum-lbl">Show</span><span class="sum-val" id="sumShow">—</span></div>
+        <div class="sum-row"><span class="sum-lbl">Venue</span><span class="sum-val" id="sumVenue">—</span></div>
+        <div class="sum-row"><span class="sum-lbl">Seats</span><span class="sum-val" id="sumSeats">None</span></div>
+        <hr class="sum-div" />
+        <div class="sum-row sum-total"><span class="sum-lbl">Total</span><span class="sum-val" id="sumTotal">₹0</span>
+        </div>
+        <button class="btn btn-red btn-lg" style="width:100%;margin-top:18px;justify-content:center" id="nextBtn"
+          onclick="nextStep()">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tw" id="tw"></div>
+
+  <script>
+    const BASE = 'http://localhost:8080';
+    const params = new URLSearchParams(location.search);
+    let step = 1, allShows = [], curShow = null, selectedSeats = [], payMethod = '', userId = '', result = null;
+    const movieId = params.get('movieId'), showId = params.get('showId');
+
+    const FALLBACK_POSTERS = [
+      'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=400&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=400&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&auto=format&fit=crop&q=80',
+    ];
+
+    async function api(m, p, b) {
+      try {
+        const tk = localStorage.getItem('bms_token');
+        const o = { method: m, headers: { 'Content-Type': 'application/json', ...(tk ? { 'Authorization': 'Bearer ' + tk } : {}) } };
+        if (b) o.body = JSON.stringify(b);
+        const r = await fetch(BASE + p, o);
+        const t = await r.text();
+        let d; try { d = JSON.parse(t) } catch { d = t }
+        return { ok: r.ok, data: d }
+      } catch { return { ok: false, data: { message: 'Cannot connect' } } }
+    }
+
+    function toast(msg, type = 'info') {
+      const el = document.createElement('div');
+      el.className = 't ' + type;
+      el.innerHTML = `<span>${{ ok: '✅', err: '❌', info: 'ℹ️' }[type] || '•'}</span><span>${msg}</span>`;
+      document.getElementById('tw').appendChild(el);
+      setTimeout(() => { el.style.animation = 'tOut .3s ease forwards'; setTimeout(() => el.remove(), 300) }, 3500)
+    }
+
+    // ✅ setSteps fixed — maps logical step numbers to correct tab highlight order
+    function setSteps(n, pushState = true) {
+      const tabOrder = [1, 2, 4, 5]; // logical step numbers in order
+      tabOrder.forEach((tabId, idx) => {
+        const el = document.getElementById('st' + tabId);
+        if (!el) return;
+        const tabPos = idx + 1;
+        const curPos = tabOrder.indexOf(n) + 1;
+        el.className = 'step-tab' + (tabPos < curPos ? ' done' : tabPos === curPos ? ' active' : '');
+        el.style.cursor = tabPos < curPos ? 'pointer' : 'default';
+        el.style.opacity = tabPos > curPos ? '0.4' : '1';
+      });
+      step = n;
+      const nb = document.getElementById('nextBtn');
+      if (nb) {
+        nb.textContent = n === 4 ? 'Confirm Booking →' : 'Continue →';
+        nb.disabled = false;
+        nb.style.display = n === 5 ? 'none' : '';
+      }
+      if (pushState) history.pushState({ step: n }, '', location.href.split('?')[0] + location.search);
+    }
+
+    function goToStep(n) {
+      if (n === step) return;
+      if (n > step) return;
+      if (n === 1) { renderStep1(true); return; }
+      if (n === 2) { if (!curShow) { toast('Please select a show first', 'err'); return; } renderStep2(true); return; }
+      if (n === 4) {
+        if (!curShow) { toast('Please select a show first', 'err'); return; }
+        if (!selectedSeats.length) { toast('Please select seats first', 'err'); return; }
+        renderStep4(true); return;
+      }
+    }
+
+    window.addEventListener('popstate', (e) => {
+      const s = e.state?.step;
+      if (!s) { location.href = 'movies.html'; return; }
+      if (s === 1) renderStep1(false);
+      else if (s === 2) { if (curShow) renderStep2(false); else renderStep1(false); }
+      else if (s === 4) { if (curShow && selectedSeats.length) renderStep4(false); else renderStep2(false); }
+    });
+
+    function fmt(s) { if (!s) return '—'; return new Date(s).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }) }
+    function fmtDate(s) { if (!s) return '—'; return new Date(s).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) }
+
+    function updateSummary() {
+      if (curShow) {
+        document.getElementById('sumMovie').textContent = curShow.movie?.movieName || '—';
+        document.getElementById('sumShow').textContent = fmt(curShow.startTime) + ' · ' + fmtDate(curShow.startTime);
+        const sType = curShow.screen?.screenType;
+        const typeTag = sType && sType !== 'STANDARD' ? ' · ' + sType : '';
+        document.getElementById('sumVenue').textContent = (curShow.screen?.theater?.name || 'Theater') + ' · ' + (curShow.screen?.screenName || '') + typeTag;
+      }
+      document.getElementById('sumSeats').textContent = selectedSeats.map(s => s.seatNumber || s.id).join(', ') || 'None';
+      document.getElementById('sumTotal').textContent = '₹' + selectedSeats.reduce((a, s) => a + (s.baseprice || 200), 0).toLocaleString('en-IN');
+    }
+
+    // ─── STEP 1 ───
+    async function renderStep1(push = true) {
+      stopSeatPolling();
+      setSteps(1, push);
+      document.getElementById('mainCol').innerHTML = `<div class="panel"><div class="panel-title">🎭 Select a Show</div><div id="showsWrap" style="text-align:center;padding:48px;color:var(--txt2)"><div style="font-size:36px;margin-bottom:12px">🔄</div>Loading shows...</div></div>`;
+      const r = await api('GET', '/api/show/list');
+      let shows = r.ok && Array.isArray(r.data) ? r.data : [];
+      if (movieId) shows = shows.filter(s => String(s.movie?.id) === movieId || String(s.movieId) === movieId);
+      allShows = shows;
+      if (!shows.length) {
+        document.getElementById('showsWrap').innerHTML = `<div style="text-align:center;padding:48px;color:var(--txt2)"><div style="font-size:48px;margin-bottom:16px">🎭</div><div style="font-family:var(--serif);font-size:20px;font-weight:700;color:var(--txt);margin-bottom:10px">No Shows Available</div><div>Add shows in Admin panel first.</div><a href="admin.html" class="btn btn-red" style="margin-top:18px;display:inline-flex">Go to Admin →</a></div>`;
+        return;
+      }
+      const theaters = {};
+      shows.forEach(s => { const k = s.screen?.theater?.name || 'Theater'; if (!theaters[k]) theaters[k] = []; theaters[k].push(s) });
+      let html = '';
+      for (const [theater, tShows] of Object.entries(theaters)) {
+        html += `<div style="margin-bottom:24px"><div style="font-weight:700;font-size:15px;margin-bottom:12px;color:var(--txt)">🏛️ ${theater}</div><div style="font-size:12px;color:var(--txt3);margin-bottom:10px">${tShows[0]?.screen?.theater?.city || ''} · ${tShows[0]?.screen?.theater?.address || ''}</div><div class="slots-grid">`;
+        tShows.forEach(s => {
+          const time = fmt(s.startTime);
+          const avail = s.availableSeat?.filter(seat => seat.status === 'AVAILABLE').length ?? 0;
+          const isFull = avail === 0, isSelected = s.id == showId;
+          const screenType = s.screen?.screenType || '';
+          const typeLabel = { IMAX: '🔭 IMAX', '4DX': '💺 4DX', '3D': '🥽 3D', DOLBY: '🔊 Dolby', SCREEN_X: '📐 ScreenX', STANDARD: '' }[screenType] || screenType;
+          html += `<div class="slot${isFull ? ' full' : isSelected ? ' on' : ''}" id="slot${s.id}" onclick="pickShow(${s.id})"><div>${time}</div>${typeLabel ? `<div style="font-size:10px;color:var(--gold);font-weight:700;margin-top:2px">${typeLabel}</div>` : ''}<div class="slot-avail" style="color:${isFull ? 'var(--red)' : avail < 10 ? 'var(--gold)' : 'var(--teal)'}">${isFull ? 'Houseful' : avail + ' seats'}</div></div>`;
+          if (isSelected) { curShow = s; updateSummary() }
+        });
+        html += `</div></div>`;
+      }
+      document.getElementById('showsWrap').innerHTML = html;
+    }
+
+    function pickShow(id) {
+      curShow = allShows.find(s => s.id == id);
+      document.querySelectorAll('.slot').forEach(el => el.classList.remove('on'));
+      document.getElementById('slot' + id)?.classList.add('on');
+      updateSummary(); toast('Show selected!', 'ok');
+    }
+
+    // ─── STEP 2 ───
+    function renderStep2(push = true) {
+      startSeatPolling();
+      setSteps(2, push);
+      const seats = curShow?.availableSeat || [];
+      const movie = curShow?.movie || {};
+      const poster = FALLBACK_POSTERS[0];
+      const TYPE_COLOR = { RECLINER: 'var(--gold)', GOLD: '#a78bfa', NORMAL: 'var(--teal)' };
+      const rows = {};
+      seats.forEach(s => { const num = s.seat?.seatNumber; if (!num) return; const row = num.match(/^([A-Z]+)/)?.[1] || '?'; if (!rows[row]) rows[row] = []; rows[row].push(s); });
+      const sortedRows = Object.keys(rows).sort().reverse();
+      const seatsPerRow = sortedRows.length ? Math.max(...sortedRows.map(r => rows[r].length)) : 10;
+      const halfCols = Math.ceil(seatsPerRow / 2);
+      let colsHTML = `<div class="col-nums">`;
+      for (let i = 1; i <= halfCols; i++) colsHTML += `<div class="col-num">${i}</div>`;
+      colsHTML += `<div class="col-aisle"></div>`;
+      for (let i = halfCols + 1; i <= seatsPerRow; i++) colsHTML += `<div class="col-num">${i}</div>`;
+      colsHTML += `</div>`;
+      const allTypes = [...new Set(seats.map(s => s.seat?.seattype || 'NORMAL'))];
+      const tierPrices = {};
+      seats.forEach(s => { const t = s.seat?.seattype || 'NORMAL'; if (!tierPrices[t]) tierPrices[t] = s.seat?.baseprice || s.baseprice || '200'; });
+      let rowsHTML = '';
+      if (!sortedRows.length) {
+        rowsHTML = `<div style="text-align:center;padding:40px;color:var(--txt3)">No seats available.</div>`;
+      } else {
+        sortedRows.forEach(row => {
+          const rowSeats = rows[row].sort((a, b) => (parseInt(a.seat.seatNumber.replace(/[A-Z]+/, '')) || 0) - (parseInt(b.seat.seatNumber.replace(/[A-Z]+/, '')) || 0));
+          const seatType = rowSeats[0]?.seat?.seattype || 'NORMAL';
+          const isPremium = seatType === 'RECLINER', isGold = seatType === 'GOLD';
+          rowsHTML += `<div class="seat-row-wrap"><div class="row-label">${row}</div><div class="seats">`;
+          rowSeats.forEach((s, i) => {
+            const num = s.seat.seatNumber;
+            const colIdx = parseInt(num.replace(/[A-Z]+/, '')) || (i + 1);
+            if (colIdx === halfCols + 1) rowsHTML += `<div class="aisle"></div>`;
+            const isBooked = s.status === 'BOOKED' || s.status === 'LOCKED';
+            const price = parseFloat(s.seat?.baseprice || s.baseprice || 200);
+            rowsHTML += `<div class="seat ${isBooked ? 'booked' : 'avail'}${isPremium ? ' premium' : isGold ? ' gold-seat' : ''}" id="s-${num}" title="${num} — ${seatType} ₹${price}" data-showseatid="${s.id}" onclick="toggleSeat('${num}',${s.id},${price})"></div>`;
+          });
+          rowsHTML += `</div><div class="row-label" style="margin-left:4px">${row}</div></div>`;
+        });
+      }
+      const legendHTML = [
+        `<div class="leg"><div class="leg-box" style="background:var(--surface2);border:1.5px solid var(--border2)"></div>Available</div>`,
+        `<div class="leg"><div class="leg-box" style="background:var(--red)"></div>Selected</div>`,
+        `<div class="leg"><div class="leg-box" style="background:rgba(120,20,20,.35);border:1.5px solid rgba(200,40,40,.3)"></div>Sold Out</div>`,
+        ...allTypes.map(t => `<div class="leg"><div class="leg-box" style="background:${TYPE_COLOR[t] || 'var(--teal)'}33;border:1.5px solid ${TYPE_COLOR[t] || 'var(--teal)'}"></div>${t} ₹${tierPrices[t]}</div>`)
+      ].join('');
+      document.getElementById('mainCol').innerHTML = `
+        <div class="movie-banner">
+          <div class="mb-img"><img src="${movie.bannerUrl || movie.posterUrl || poster}" onerror="this.src='${poster}'"/><div class="mb-img-grad"></div></div>
+          <div class="mb-content">
+            <div class="mb-poster"><img src="${movie.posterUrl || poster}" onerror="this.src='${poster}'"/></div>
+            <div class="mb-info">
+              <div class="mb-title">${movie.movieName || 'Movie'}</div>
+              <div class="mb-tags">${movie.genre ? `<span class="mb-tag">${movie.genre}</span>` : ''} ${movie.language ? `<span class="mb-tag">${movie.language}</span>` : ''} ${movie.duration ? `<span class="mb-tag">⏱ ${movie.duration}</span>` : ''}</div>
+              <div style="font-size:13px;color:rgba(255,255,255,.6);margin-top:8px">🏛️ ${curShow?.screen?.theater?.name || 'Theater'} · ${fmt(curShow?.startTime)} · ${fmtDate(curShow?.startTime)}</div>
+            </div>
+          </div>
+        </div>
+        <div class="seat-wrap">
+          <div class="screen-area"><div class="screen-arc"></div><div class="screen-glow"></div></div>
+          <div class="seat-legend">${legendHTML}</div>
+          <div class="tier-label">— ${seats.length} seats · ${allTypes.join(' / ')} —</div>
+          <div class="seat-area"><div class="seat-stage">${colsHTML}${rowsHTML}</div></div>
+          <div class="ticket-box">
+            <div style="font-weight:700;font-size:15px;margin-bottom:12px;color:var(--txt)">Ticket Details</div>
+            <div class="tb-row"><span class="tb-lbl">Seats Selected</span><span class="tb-val" id="tbCount">0</span></div>
+            <div class="tb-row"><span class="tb-lbl">Seat Numbers</span><span class="tb-val"><div class="tb-seats" id="tbSeats"><span style="color:var(--txt3)">None</span></div></span></div>
+            <div class="tb-row tb-total"><span class="tb-lbl">Total Price</span><span class="tb-val" id="tbTotal">₹0</span></div>
+          </div>
+        </div>`;
+    }
+
+    function savePendingSeats(sId) { if (!selectedSeats.length) { sessionStorage.removeItem('bms_pending_seats'); return; } sessionStorage.setItem('bms_pending_seats', JSON.stringify({ seats: selectedSeats.map(s => ({ seatId: s.id, seatNum: s.seatNumber, price: s.baseprice })), showId: sId, lockedAt: Date.now() })); }
+
+    function showPendingPopup(seatNum, seatId, showId, userId, price) {
+      document.getElementById('pendingPopup')?.remove(); document.getElementById('pendingBackdrop')?.remove();
+      const backdrop = document.createElement('div'); backdrop.id = 'pendingBackdrop'; backdrop.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9998';
+      const popup = document.createElement('div'); popup.id = 'pendingPopup'; popup.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--ink2);border:1px solid var(--border2);border-radius:18px;padding:28px 32px;z-index:9999;min-width:320px;max-width:420px;box-shadow:0 32px 80px rgba(0,0,0,.9);text-align:center';
+      popup.innerHTML = `<div style="font-size:32px;margin-bottom:12px">⏳</div><div style="font-family:var(--serif);font-size:18px;font-weight:700;color:var(--txt);margin-bottom:8px">Pending Payment</div><div style="font-size:13px;color:var(--txt2);margin-bottom:20px">Seat <strong style="color:var(--red)">${seatNum}</strong> is locked.<br>Complete payment or release.</div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button onclick="completePendingPayment('${seatNum}',${seatId},${price})" style="background:var(--red);color:#fff;border:none;border-radius:10px;padding:10px 20px;font-size:13px;font-weight:700;cursor:pointer">Complete Payment</button><button onclick="cancelPendingSeat(${seatId},${showId},${userId})" style="background:rgba(255,255,255,.08);color:var(--txt);border:1px solid var(--border2);border-radius:10px;padding:10px 20px;font-size:13px;font-weight:700;cursor:pointer">Cancel & Release</button></div>`;
+      backdrop.onclick = () => { popup.remove(); backdrop.remove(); };
+      document.body.appendChild(backdrop); document.body.appendChild(popup);
+    }
+
+    function completePendingPayment(seatNum, seatId, price) { document.getElementById('pendingPopup')?.remove(); document.getElementById('pendingBackdrop')?.remove(); if (!selectedSeats.find(s => s.seatNumber === seatNum)) selectedSeats.push({ id: seatId, seatNumber: seatNum, baseprice: price }); renderStep4(); }
+
+    async function cancelPendingSeat(seatId, showId, userId) {
+      document.getElementById('pendingPopup')?.remove(); document.getElementById('pendingBackdrop')?.remove();
+      const idx = selectedSeats.findIndex(s => s.id === seatId); if (idx >= 0) selectedSeats.splice(idx, 1);
+      await api('POST', '/api/seat/unlock', { seatId, showId, userId });
+      const el = document.querySelector(`.seat[data-showseatid="${seatId}"]`); if (el) { el.classList.remove('selected'); el.classList.add('avail'); }
+      document.getElementById('tbCount').textContent = selectedSeats.length;
+      document.getElementById('tbSeats').innerHTML = selectedSeats.length ? selectedSeats.map(s => `<span class="seat-badge">${s.seatNumber}</span>`).join('') : `<span style="color:var(--txt3)">None</span>`;
+      document.getElementById('tbTotal').textContent = '₹' + selectedSeats.reduce((a, s) => a + (s.baseprice || 200), 0).toLocaleString('en-IN');
+      updateSummary(); toast('Seat released.', 'ok');
+    }
+
+    async function toggleSeat(num, id, price) {
+      const el = document.getElementById('s-' + num);
+      if (!el || el.classList.contains('booked')) return;
+      if (!id || id === 0) { toast('This seat is unavailable', 'err'); return; }
+      const idx = selectedSeats.findIndex(s => s.seatNumber === num);
+      const currentUserId = parseInt(localStorage.getItem('bms_userid') || 0);
+      const currentShowId = curShow?.id;
+      if (idx >= 0) { showPendingPopup(num, id, currentShowId, currentUserId, price); return; }
+      if (selectedSeats.length >= 10) { toast('Max 10 seats per booking', 'err'); return; }
+      if (currentUserId && currentShowId) {
+        el.style.opacity = '0.5';
+        const lockRes = await api('POST', '/api/seat/lock', { seatId: id, showId: currentShowId, userId: currentUserId });
+        el.style.opacity = '1';
+        if (!lockRes.ok) {
+          const statusRes = await api('GET', `/api/seat/status?seatId=${id}&showId=${currentShowId}`);
+          if (statusRes.ok && statusRes.data.lockedBy === 'userId:' + currentUserId) showPendingPopup(num, id, currentShowId, currentUserId, price);
+          else { toast('Seat is being booked by someone else!', 'err'); el.classList.add('booked'); }
+          return;
+        }
+      }
+      selectedSeats.push({ id, seatNumber: num, baseprice: price });
+      el.classList.remove('avail'); el.classList.add('selected');
+      savePendingSeats(currentShowId);
+      document.getElementById('tbCount').textContent = selectedSeats.length;
+      document.getElementById('tbSeats').innerHTML = selectedSeats.map(s => `<span class="seat-badge">${s.seatNumber}</span>`).join('');
+      document.getElementById('tbTotal').textContent = '₹' + selectedSeats.reduce((a, s) => a + (s.baseprice || 200), 0).toLocaleString('en-IN');
+      updateSummary();
+    }
+
+    // ─── STEP 4: PAYMENT SUMMARY ───
+    function renderStep4(push = true) {
+      setSteps(4, push);
+      const total = selectedSeats.reduce((a, s) => a + (s.baseprice || 200), 0);
+      payMethod = 'RAZORPAY';
+      document.getElementById('mainCol').innerHTML = `
+        <div class="panel">
+          <div class="panel-title">💳 Payment Summary</div>
+          <div style="background:var(--ink2);border:1px solid var(--border2);border-radius:12px;padding:20px;margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:10px"><span style="color:var(--txt2)">Movie</span><span>${curShow?.movie?.movieName || 'Movie'}</span></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:10px"><span style="color:var(--txt2)">Show</span><span>${fmt(curShow?.startTime)} · ${fmtDate(curShow?.startTime)}</span></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:10px"><span style="color:var(--txt2)">Seats</span><span style="color:var(--red)">${selectedSeats.map(s => s.seatNumber).join(', ')}</span></div>
+            <div style="border-top:1px solid var(--border2);margin:12px 0"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:16px;font-weight:600">Total Amount</span>
+              <span style="font-family:var(--serif);font-size:24px;font-weight:700;color:var(--teal)">₹${total.toLocaleString('en-IN')}</span>
+            </div>
+          </div>
+          <div style="background:rgba(0,201,167,.06);border:1px solid rgba(0,201,167,.2);border-radius:12px;padding:14px;font-size:13px;color:var(--teal);margin-bottom:16px">
+            🔒 Secure payment via Razorpay. Choose UPI, Card, or Net Banking in the next step.
+          </div>
+          <div style="background:var(--ink2);border:1px solid var(--border2);border-radius:12px;padding:14px;font-size:12px;color:var(--txt3);text-align:center">
+            💡 Test mode — Card <strong style="color:var(--gold)">4111 1111 1111 1111</strong> · Any expiry · CVV <strong style="color:var(--gold)">111</strong> · OTP <strong style="color:var(--gold)">1234</strong>
+          </div>
+        </div>`;
+    }
+
+    function pickPay(id) { payMethod = id; }
+
+    // ─── NEXT ───
+    async function nextStep() {
+      if (step === 1) { if (!curShow) { toast('Please select a show', 'err'); return } renderStep2() }
+      else if (step === 2) {
+        if (!selectedSeats.length) { toast('Select at least one seat', 'err'); return }
+        userId = localStorage.getItem('bms_userid') || '';
+        if (!userId) { toast('Please login first', 'err'); setTimeout(() => location.href = 'login.html', 1500); return }
+        renderStep4()
+      }
+      else if (step === 4) {
+        const nb = document.getElementById('nextBtn');
+        nb.disabled = true; nb.textContent = 'Processing...';
+
+        const payload = { showId: curShow.id, seatId: selectedSeats.map(s => s.id).filter(Boolean), paymentMethod: payMethod };
+
+        // ✅ FIX 1: correct endpoint
+        const r = await api('POST', '/api/payment/create-order', payload);
+        if (!r.ok) {
+          toast(r.data?.message || 'Booking failed. Try again.', 'err');
+          nb.disabled = false; nb.textContent = 'Confirm Booking →'; return;
+        }
+
+        let orderData;
+        try {
+          orderData = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+        } catch (e) {
+          toast('Invalid response from server. Try again.', 'err');
+          nb.disabled = false; nb.textContent = 'Confirm Booking →'; return;
+        }
+        console.log('Razorpay order:', orderData);
+        const razorpayOrderId = orderData.id;
+        // ✅ KEY FIX: use amount from backend order, NOT recalculated from seats
+        // Mismatched amounts cause Razorpay to reject the payment silently
+        const orderAmount = orderData.amount; // already in paise from backend
+
+        if (!razorpayOrderId || !orderAmount) {
+          toast('Could not get payment order (id=' + razorpayOrderId + ', amount=' + orderAmount + '). Try again.', 'err');
+          nb.disabled = false; nb.textContent = 'Confirm Booking →'; return;
+        }
+
+        // Suppress browser alert from Razorpay test mode
+        const origAlert = window.alert;
+        window.alert = function (msg) { if (msg) toast(String(msg), 'info'); };
+
+        const options = {
+          key: 'rzp_test_Se31YMQ7NMqII7',
+          amount: orderAmount,
+          currency: 'INR',
+          name: 'TickitFlow',
+          description: 'Movie Ticket Booking',
+          order_id: razorpayOrderId,
+          handler: async function (response) {
+            window.alert = origAlert;
+            const verifyPayload = {
+              showId: curShow.id,
+              seatId: selectedSeats.map(s => s.id).filter(Boolean),
+              paymentMethod: payMethod,
+              razorpayOrderId: response.razorpay_order_id,
+              razorpayPaymentId: response.razorpay_payment_id,
+              razorpaySignature: response.razorpay_signature
+            };
+            const vr = await api('POST', '/api/payment/verify', verifyPayload);
+            if (vr.ok && vr.data) {
+              result = vr.data;
+              sessionStorage.removeItem('bms_pending_seat');
+              renderConfirm();
+            } else {
+              toast('Payment verification failed. Contact support.', 'err');
+              nb.disabled = false; nb.textContent = 'Confirm Booking →';
+            }
+          },
+          prefill: {
+            email: localStorage.getItem('bms_email') || '',
+            name: localStorage.getItem('bms_username') || 'User',
+            contact: ''
+          },
+          theme: { color: '#E8132A' },
+          modal: {
+            ondismiss: function () {
+              window.alert = origAlert;
+              toast('Payment cancelled.', 'info');
+              nb.disabled = false; nb.textContent = 'Confirm Booking →';
+            }
+          }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.on('payment.failed', function (response) {
+          window.alert = origAlert;
+          const err = response.error;
+          console.error('Razorpay payment.failed:', err);
+          const msg = err?.description || err?.reason || err?.code || 'Unknown error';
+          toast('Payment failed: ' + msg, 'err');
+          nb.disabled = false; nb.textContent = 'Confirm Booking →';
+        });
+        rzp.open();
+      }
+    }
+
+    // ─── CONFIRM ───
+    function renderConfirm() {
+      setSteps(5);
+      document.getElementById('nextBtn').style.display = 'none';
+      const b = result;
+      const total = selectedSeats.reduce((a, s) => a + (s.baseprice || 200), 0);
+      document.getElementById('mainCol').innerHTML = `
+        <div class="panel"><div class="confirm-box">
+          <div class="c-icon">🎉</div>
+          <div class="c-title">Booking Confirmed!</div>
+          <div style="color:var(--txt2);margin-bottom:14px">Your seats are locked in. Enjoy the movie!</div>
+          <div class="c-num">${b.bookingNumber || 'BMS-' + b.id}</div>
+          <div class="c-table">
+            <div class="c-row"><span class="c-lbl">Movie</span><span class="c-val">${curShow?.movie?.movieName || 'Movie'}</span></div>
+            <div class="c-row"><span class="c-lbl">Show</span><span class="c-val">${fmt(curShow?.startTime)} · ${fmtDate(curShow?.startTime)}</span></div>
+            <div class="c-row"><span class="c-lbl">Theater</span><span class="c-val">${curShow?.screen?.theater?.name || 'Theater'}</span></div>
+            <div class="c-row"><span class="c-lbl">Seats</span><span class="c-val" style="color:var(--red)">${selectedSeats.map(s => s.seatNumber).join(', ')}</span></div>
+            <div class="c-row"><span class="c-lbl">Amount Paid</span><span class="c-val" style="color:var(--teal)">₹${b.totalAmount || total}</span></div>
+            <div class="c-row"><span class="c-lbl">Payment</span><span class="c-val">Razorpay</span></div>
+          </div>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <a href="bookings.html" class="btn btn-red btn-lg">📋 View My Bookings</a>
+            <a href="movies.html" class="btn btn-ghost btn-lg">🎬 Book Another</a>
+          </div>
+        </div></div>`;
+      toast('🎉 Booking confirmed!', 'ok');
+    }
+
+    history.replaceState({ step: 0 }, '', location.href);
+    renderStep1();
+
+    // ── POLLING ──
+    var pollInterval = null;
+    function startSeatPolling() {
+      if (pollInterval) clearInterval(pollInterval);
+      pollInterval = setInterval(async () => {
+        if (step !== 2 || !curShow) return;
+        const r = await api('GET', `/api/show/${curShow.id}`);
+        if (!r.ok || !r.data) return;
+        refreshSeatStatuses(r.data.availableSeat || []);
+      }, 5000);
+    }
+    function stopSeatPolling() { if (pollInterval) { clearInterval(pollInterval); pollInterval = null; } }
+    function refreshSeatStatuses(freshSeats) {
+      const statusMap = {};
+      freshSeats.forEach(s => { statusMap[s.id] = s.status; });
+      document.querySelectorAll('.seat[data-showseatid]').forEach(el => {
+        const ssId = parseInt(el.dataset.showseatid);
+        if (selectedSeats.some(s => s.id === ssId)) return;
+        const ns = statusMap[ssId];
+        if (ns === 'AVAILABLE') { if (el.classList.contains('booked')) { el.classList.remove('booked'); el.classList.add('avail'); } }
+        else if (ns === 'BOOKED' || ns === 'LOCKED') { if (!el.classList.contains('booked') && !el.classList.contains('selected')) { el.classList.remove('avail'); el.classList.add('booked'); } }
+      });
+    }
+
+    // ── PENDING LOCK CHECK ──
+    async function checkPendingLocks() {
+      const uid = parseInt(localStorage.getItem('bms_userid') || 0); if (!uid) return;
+      const pending = sessionStorage.getItem('bms_pending_seat'); if (!pending) return;
+      const { seatId, showId, seatNum, price, lockedAt } = JSON.parse(pending);
+      const statusRes = await api('GET', `/api/seat/status?seatId=${seatId}&showId=${showId}`);
+      if (!statusRes.ok) return;
+      const data = statusRes.data;
+      if (data.locked && data.lockedBy === 'userId:' + uid) {
+        const remaining = Math.max(0, 600 - Math.floor((Date.now() - lockedAt) / 1000));
+        if (remaining > 0) showPendingTimerPopup(seatNum, seatId, showId, uid, price, remaining);
+        else sessionStorage.removeItem('bms_pending_seat');
+      } else sessionStorage.removeItem('bms_pending_seat');
+    }
+
+    function showPendingTimerPopup(seatNum, seatId, showId, userId, price, remainingSecs) {
+      document.getElementById('pendingPopup')?.remove(); document.getElementById('pendingBackdrop')?.remove();
+      const backdrop = document.createElement('div'); backdrop.id = 'pendingBackdrop'; backdrop.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9998;backdrop-filter:blur(4px)';
+      const popup = document.createElement('div'); popup.id = 'pendingPopup'; popup.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--ink2);border:1px solid rgba(232,19,42,.3);border-radius:20px;padding:32px;z-index:9999;min-width:340px;max-width:440px;box-shadow:0 32px 80px rgba(0,0,0,.9);text-align:center';
+      popup.innerHTML = `<div style="font-size:36px;margin-bottom:12px">⏳</div><div style="font-family:var(--serif);font-size:20px;font-weight:700;color:var(--txt);margin-bottom:8px">Pending Payment</div><div style="font-size:13px;color:var(--txt2);margin-bottom:16px">Seat <strong style="color:var(--red)">${seatNum}</strong> is reserved.<br>Complete before time runs out!</div><div style="font-family:monospace;font-size:32px;font-weight:700;color:var(--red);margin-bottom:20px" id="pendingTimer"></div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button id="completePendingBtn" style="background:var(--red);color:#fff;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:700;cursor:pointer;flex:1">✅ Complete Payment</button><button id="cancelPendingBtn" style="background:rgba(255,255,255,.08);color:var(--txt);border:1px solid var(--border2);border-radius:10px;padding:12px 24px;font-size:14px;font-weight:700;cursor:pointer;flex:1">❌ Cancel & Release</button></div><div style="font-size:11px;color:var(--txt3);margin-top:12px">Auto-releases when timer expires</div>`;
+      document.body.appendChild(backdrop); document.body.appendChild(popup);
+      let secs = remainingSecs;
+      const timerEl = document.getElementById('pendingTimer');
+      function tick() { if (secs <= 0) { clearInterval(iv); sessionStorage.removeItem('bms_pending_seat'); popup.remove(); backdrop.remove(); toast('Seat lock expired.', 'info'); return; } timerEl.textContent = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`; secs--; }
+      tick(); const iv = setInterval(tick, 1000);
+      document.getElementById('completePendingBtn').onclick = () => { clearInterval(iv); popup.remove(); backdrop.remove(); if (!selectedSeats.find(s => s.seatNumber === seatNum)) selectedSeats.push({ id: seatId, seatNumber: seatNum, baseprice: price }); renderStep4(); };
+      document.getElementById('cancelPendingBtn').onclick = async () => { clearInterval(iv); popup.remove(); backdrop.remove(); await api('POST', '/api/seat/unlock', { seatId, showId, userId }); sessionStorage.removeItem('bms_pending_seat'); toast('Seat released.', 'ok'); renderStep2(false); };
+    }
+
+    setTimeout(checkPendingLocks, 800);
+  </script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</body>
+
+</html>
+<script>
+  (function () {
+    const token = localStorage.getItem('bms_token');
+    const email = localStorage.getItem('bms_email');
+    const name = localStorage.getItem('bms_username') || email?.split('@')[0] || 'User';
+    const nav = document.querySelector('.nav');
+    if (nav && token && email) {
+      const div = document.createElement('div');
+      div.style.cssText = 'display:flex;align-items:center;gap:8px;margin-left:8px';
+      div.innerHTML = `<a href="profile.html" style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#FF1A1A,#8b0000);border:2px solid rgba(255,26,26,.4);font-family:'Unbounded',sans-serif;font-size:12px;font-weight:900;color:#fff;text-decoration:none" title="My Profile">${(name[0] || 'U').toUpperCase()}</a>`;
+      nav.appendChild(div);
+    }
+  })();
+</script>

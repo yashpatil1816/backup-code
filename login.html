@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0" />
+    <meta name="theme-color" content="#04040A" />
+    <title>Sign In — TickitFlow</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --black: #04040A;
+            --ink: #080810;
+            --ink2: #0E0E1C;
+            --panel: #141428;
+            --panel2: #1C1C34;
+            --edge: rgba(255, 255, 255, .055);
+            --edge2: rgba(255, 255, 255, .1);
+            --edge3: rgba(255, 255, 255, .18);
+            --white: #F0F0FF;
+            --mute: #6060A0;
+            --ghost: #28285A;
+            --red: #FF1A1A;
+            --red-lo: rgba(255, 26, 26, .12);
+            --red-glow: rgba(255, 26, 26, .4);
+            --gold: #FFB800;
+            --teal: #00FFD4;
+            --blue: #3D7EFF;
+            --H: 'Unbounded', sans-serif;
+            --B: 'Space Grotesk', sans-serif;
+        }
+
+        html {
+            height: 100%
+        }
+
+        body {
+            font-family: var(--B);
+            background: var(--black);
+            color: var(--white);
+            min-height: 100vh;
+            overflow-x: hidden;
+            cursor: none;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media(hover:none)and(pointer:coarse) {
+
+            body,
+            a,
+            button,
+            input {
+                cursor: auto !important
+            }
+
+            #cursor {
+                display: none !important
+            }
+
+            input,
+            select,
+            textarea {
+                font-size: 16px !important
+            }
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit
+        }
+
+        ::-webkit-scrollbar {
+            width: 2px
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--red)
+        }
+
+        #cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 99998;
+            pointer-events: none;
+            will-change: transform
+        }
+
+        .c-dot {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #fff;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width .12s, height .12s, background .12s;
+            mix-blend-mode: difference
+        }
+
+        .c-cross {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            transition: opacity .15s
+        }
+
+        .c-cross::before,
+        .c-cross::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, .65);
+            border-radius: 1px
+        }
+
+        .c-cross::before {
+            width: 18px;
+            height: 1px;
+            top: 0;
+            left: -9px
+        }
+
+        .c-cross::after {
+            width: 1px;
+            height: 18px;
+            top: -9px;
+            left: 0
+        }
+
+        .c-ring {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            border: 1px solid rgba(255, 255, 255, .3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width .22s cubic-bezier(.16, 1, .3, 1), height .22s cubic-bezier(.16, 1, .3, 1), border-color .15s
+        }
+
+        body.hov .c-dot {
+            width: 4px;
+            height: 4px;
+            background: var(--red)
+        }
+
+        body.hov .c-ring {
+            width: 48px;
+            height: 48px;
+            border-color: rgba(255, 26, 26, .55)
+        }
+
+        body.clicking .c-dot {
+            width: 3px;
+            height: 3px
+        }
+
+        body.clicking .c-ring {
+            width: 22px;
+            height: 22px;
+            border-color: rgba(255, 26, 26, .9)
+        }
+
+        #bgCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none
+        }
+
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 900;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            background: rgba(4, 4, 10, .85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--edge)
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0
+        }
+
+        .brand-mark::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--red);
+            clip-path: polygon(0 15%, 50% 0, 100% 15%, 100% 85%, 50% 100%, 0 85%);
+            animation: bPulse 3s ease-in-out infinite
+        }
+
+        @keyframes bPulse {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.08)
+            }
+        }
+
+        .brand-f {
+            position: relative;
+            font-family: var(--H);
+            font-size: 14px;
+            font-weight: 900;
+            color: #fff
+        }
+
+        .brand-name {
+            font-family: var(--H);
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: -.5px;
+            color: var(--white)
+        }
+
+        .brand-name em {
+            color: var(--red);
+            font-style: normal
+        }
+
+        .nav-back {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--mute);
+            padding: 8px 18px;
+            border: 1px solid var(--edge2);
+            border-radius: 50px;
+            transition: .15s
+        }
+
+        .nav-back:hover {
+            color: var(--white);
+            border-color: var(--edge3)
+        }
+
+        .page {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px 40px;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1
+        }
+
+        .split {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 60px;
+            align-items: center;
+            max-width: 1000px;
+            width: 100%
+        }
+
+        .scene {
+            position: relative;
+            padding: 0 0 0 20px
+        }
+
+        .scene-eyebrow {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--red);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px
+        }
+
+        .scene-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--red);
+            border-radius: 50%;
+            box-shadow: 0 0 0 0 var(--red-glow);
+            animation: livePulse 1.5s infinite
+        }
+
+        @keyframes livePulse {
+            0% {
+                box-shadow: 0 0 0 0 var(--red-glow)
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px transparent
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 transparent
+            }
+        }
+
+        .scene-title {
+            font-family: var(--H);
+            font-size: clamp(38px, 5vw, 64px);
+            font-weight: 900;
+            line-height: .92;
+            letter-spacing: -2px;
+            color: #fff;
+            margin-bottom: 24px;
+            text-shadow: 3px 3px 0 rgba(0, 0, 0, .5), 6px 6px 0 rgba(0, 0, 0, .3)
+        }
+
+        .scene-title span {
+            color: var(--red);
+            display: block
+        }
+
+        .scene-sub {
+            font-size: 15px;
+            color: rgba(255, 255, 255, .45);
+            line-height: 1.7;
+            max-width: 360px;
+            margin-bottom: 36px
+        }
+
+        .scene-pills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 40px
+        }
+
+        .scene-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 15px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid var(--edge2);
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, .55)
+        }
+
+        .film-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 8px
+        }
+
+        .ff-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(20, 20, 40, .7);
+            border: 1px solid var(--edge2);
+            border-radius: 14px;
+            padding: 12px 16px;
+            backdrop-filter: blur(10px);
+            transition: .3s cubic-bezier(.16, 1, .3, 1)
+        }
+
+        .ff-card:nth-child(1) {
+            animation: ffFloat 5s ease-in-out infinite
+        }
+
+        .ff-card:nth-child(2) {
+            animation: ffFloat 5s ease-in-out 1.5s infinite;
+            margin-left: 24px
+        }
+
+        .ff-card:nth-child(3) {
+            animation: ffFloat 5s ease-in-out 3s infinite
+        }
+
+        @keyframes ffFloat {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-8px)
+            }
+        }
+
+        .ff-emoji {
+            font-size: 22px;
+            flex-shrink: 0
+        }
+
+        .ff-name {
+            font-family: var(--H);
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--white);
+            letter-spacing: -.3px
+        }
+
+        .ff-meta {
+            font-size: 10px;
+            color: var(--mute);
+            margin-top: 1px
+        }
+
+        .ff-rating {
+            margin-left: auto;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--gold)
+        }
+
+        .card {
+            background: linear-gradient(160deg, rgba(20, 20, 40, .97) 0%, rgba(12, 12, 28, .99) 100%);
+            border: 1px solid var(--edge2);
+            border-radius: 28px;
+            padding: 40px 36px;
+            box-shadow: 0 40px 120px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .04);
+            position: relative;
+            overflow: hidden;
+            transition: transform .4s cubic-bezier(.16, 1, .3, 1), box-shadow .4s
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -60%;
+            left: -60%;
+            width: 220%;
+            height: 220%;
+            background: conic-gradient(from 220deg at 50% 50%, transparent 0deg, rgba(255, 26, 26, .05) 60deg, transparent 120deg);
+            animation: cardRotate 8s linear infinite;
+            pointer-events: none
+        }
+
+        @keyframes cardRotate {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 26, 26, .4), rgba(255, 184, 0, .3), transparent)
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 32px
+        }
+
+        .card-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--red), #8b0000);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 8px 24px rgba(255, 26, 26, .3);
+            flex-shrink: 0
+        }
+
+        .card-hed {
+            font-family: var(--H);
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: -.5px
+        }
+
+        .card-sub {
+            font-size: 12px;
+            color: var(--mute);
+            margin-top: 2px
+        }
+
+        .fg {
+            margin-bottom: 18px;
+            position: relative
+        }
+
+        .fl {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--mute);
+            margin-bottom: 8px
+        }
+
+        .iw {
+            position: relative
+        }
+
+        .ii {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 15px;
+            pointer-events: none;
+            z-index: 1
+        }
+
+        .fi {
+            width: 100%;
+            padding: 14px 16px 14px 44px;
+            background: rgba(255, 255, 255, .04);
+            border: 1.5px solid var(--edge2);
+            border-radius: 14px;
+            font-family: var(--B);
+            font-size: 14px;
+            color: var(--white);
+            outline: none;
+            transition: .2s;
+            -webkit-appearance: none
+        }
+
+        .fi::placeholder {
+            color: var(--mute)
+        }
+
+        .fi:focus {
+            border-color: var(--red);
+            background: rgba(255, 26, 26, .05);
+            box-shadow: 0 0 0 4px rgba(255, 26, 26, .1)
+        }
+
+        .iline {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            width: 0;
+            background: linear-gradient(90deg, var(--red), var(--gold));
+            border-radius: 2px;
+            transition: width .35s cubic-bezier(.16, 1, .3, 1)
+        }
+
+        .fi:focus~.iline {
+            width: 100%
+        }
+
+        .tgl-btn {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: none;
+            font-size: 16px;
+            padding: 4px;
+            color: var(--mute);
+            transition: .15s
+        }
+
+        .tgl-btn:hover {
+            color: var(--white)
+        }
+
+        .forgot-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: -10px;
+            margin-bottom: 20px
+        }
+
+        .forgot-lnk {
+            font-size: 12px;
+            color: var(--mute);
+            transition: .15s
+        }
+
+        .forgot-lnk:hover {
+            color: var(--red)
+        }
+
+        .msg {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin-bottom: 18px;
+            font-weight: 600
+        }
+
+        .msg.ok {
+            display: flex;
+            background: rgba(0, 255, 212, .1);
+            border: 1px solid rgba(0, 255, 212, .25);
+            color: var(--teal)
+        }
+
+        .msg.err {
+            display: flex;
+            background: var(--red-lo);
+            border: 1px solid rgba(255, 26, 26, .25);
+            color: #FF6B6B
+        }
+
+        .btn-main {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            font-family: var(--H);
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: .5px;
+            cursor: none;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--red) 0%, #c4001a 100%);
+            color: #fff;
+            box-shadow: 0 8px 32px rgba(255, 26, 26, .35);
+            transition: transform .15s, box-shadow .15s
+        }
+
+        .btn-main::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, .15), transparent);
+            opacity: 0;
+            transition: .15s
+        }
+
+        .btn-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 44px rgba(255, 26, 26, .5)
+        }
+
+        .btn-main:hover::before {
+            opacity: 1
+        }
+
+        .btn-main:disabled {
+            opacity: .5;
+            pointer-events: none
+        }
+
+        .btn-inner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px
+        }
+
+        .sp {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, .3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .7s linear infinite
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .dv {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 22px 0
+        }
+
+        .dv::before,
+        .dv::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--edge2)
+        }
+
+        .dv span {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--mute);
+            white-space: nowrap
+        }
+
+        .reg-link {
+            text-align: center;
+            font-size: 13px;
+            color: var(--mute)
+        }
+
+        .reg-link a {
+            color: var(--red);
+            font-weight: 700;
+            transition: .15s
+        }
+
+        .reg-link a:hover {
+            color: #ff6b6b
+        }
+
+        .tw {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .toast {
+            background: var(--panel);
+            border: 1px solid var(--edge2);
+            border-radius: 14px;
+            padding: 13px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--white);
+            min-width: 240px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, .6);
+            animation: tIn .3s ease
+        }
+
+        .toast.ok {
+            border-left: 3px solid var(--teal)
+        }
+
+        .toast.err {
+            border-left: 3px solid var(--red)
+        }
+
+        .toast.info {
+            border-left: 3px solid var(--blue)
+        }
+
+        @keyframes tIn {
+            from {
+                transform: translateX(60px);
+                opacity: 0
+            }
+
+            to {
+                transform: none;
+                opacity: 1
+            }
+        }
+
+        @keyframes tOut {
+            to {
+                transform: translateX(60px);
+                opacity: 0
+            }
+        }
+
+        .bp {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 99999;
+            animation: boomOut .5s cubic-bezier(.2, .8, .3, 1) forwards
+        }
+
+        @keyframes boomOut {
+            0% {
+                transform: translate(-50%, -50%) scale(1)
+            }
+
+            100% {
+                transform: translate(calc(-50% + var(--ex)), calc(-50% + var(--ey))) scale(0);
+                opacity: 0
+            }
+        }
+
+        @media(max-width:800px) {
+            .split {
+                grid-template-columns: 1fr;
+                max-width: 440px
+            }
+
+            .scene {
+                display: none
+            }
+
+            .nav {
+                padding: 0 20px
+            }
+        }
+
+        @media(max-width:480px) {
+            .page {
+                padding: 72px 16px 32px
+            }
+
+            .card {
+                padding: 28px 22px
+            }
+
+            .card-hed {
+                font-size: 18px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="bgCanvas"></canvas>
+    <div id="cursor">
+        <div class="c-dot" id="cDot"></div>
+        <div class="c-cross" id="cCross"></div>
+        <div class="c-ring" id="cRing"></div>
+    </div>
+
+    <nav class="nav">
+        <a class="brand" href="index.html">
+            <div class="brand-mark">
+                <div class="brand-f">T</div>
+            </div>
+            <div class="brand-name">TICKIT<em>FLOW</em></div>
+        </a>
+        <a href="index.html" class="nav-back">← Home</a>
+    </nav>
+
+    <div class="page">
+        <div class="split">
+            <div class="scene">
+                <div class="scene-eyebrow">
+                    <div class="scene-dot"></div> WELCOME BACK
+                </div>
+                <h1 class="scene-title">FEEL<span>EVERY</span>FRAME.</h1>
+                <p class="scene-sub">Sign in to your TickitFlow account and pick up right where you left off. Your seats
+                    are waiting.</p>
+                <div class="scene-pills">
+                    <div class="scene-pill">🎬 Latest Films</div>
+                    <div class="scene-pill">🎫 Instant Booking</div>
+                    <div class="scene-pill">⭐ Saved History</div>
+                </div>
+                <div class="film-stack">
+                    <div class="ff-card">
+                        <div class="ff-emoji">🔥</div>
+                        <div>
+                            <div class="ff-name">KGF CHAPTER 2</div>
+                            <div class="ff-meta">Action · Hindi</div>
+                        </div>
+                        <div class="ff-rating">★9.0</div>
+                    </div>
+                    <div class="ff-card">
+                        <div class="ff-emoji">🌊</div>
+                        <div>
+                            <div class="ff-name">RRR</div>
+                            <div class="ff-meta">Epic · Telugu</div>
+                        </div>
+                        <div class="ff-rating">★8.8</div>
+                    </div>
+                    <div class="ff-card">
+                        <div class="ff-emoji">🎭</div>
+                        <div>
+                            <div class="ff-name">PATHAAN</div>
+                            <div class="ff-meta">Thriller · Hindi</div>
+                        </div>
+                        <div class="ff-rating">★8.5</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="theCard">
+                <div class="card-top">
+                    <div class="card-icon">🎬</div>
+                    <div>
+                        <div class="card-hed">Sign In</div>
+                        <div class="card-sub">Welcome back to TickitFlow</div>
+                    </div>
+                </div>
+                <div class="msg" id="msgBox"></div>
+                <div class="fg">
+                    <label class="fl">Email Address</label>
+                    <div class="iw">
+                        <span class="ii">✉️</span>
+                        <input class="fi" type="email" id="email" placeholder="you@example.com" autocomplete="email" />
+                        <div class="iline"></div>
+                    </div>
+                </div>
+                <div class="fg">
+                    <label class="fl">Password</label>
+                    <div class="iw">
+                        <span class="ii">🔒</span>
+                        <input class="fi" type="password" id="password" placeholder="Your password"
+                            autocomplete="current-password" />
+                        <button class="tgl-btn" id="tPwd" type="button" onclick="tgl()">👁️</button>
+                        <div class="iline"></div>
+                    </div>
+                </div>
+                <div class="forgot-row"><a href="#" class="forgot-lnk">Forgot password?</a></div>
+                <button class="btn-main" id="loginBtn" onclick="doLogin(event)">
+                    <div class="btn-inner">
+                        <div class="sp" id="sp"></div><span id="bTxt">🎬 &nbsp; Sign In</span>
+                    </div>
+                </button>
+                <div class="dv"><span>NEW TO TICKITFLOW?</span></div>
+                <div class="reg-link">Don't have an account? <a href="register.html">Create one free →</a></div>
+            </div>
+        </div>
+    </div>
+    <div class="tw" id="twrap"></div>
+
+    <script>
+        const BASE = localStorage.getItem('bms_base_url') || 'http://localhost:8080';
+        const isMobile = () => window.innerWidth <= 800 || !window.matchMedia('(pointer:fine)').matches;
+
+        if (!isMobile()) {
+            let cx = innerWidth / 2, cy = innerHeight / 2, rx = cx, ry = cy;
+            const dot = document.getElementById('cDot'), ring = document.getElementById('cRing'), cross = document.getElementById('cCross');
+            document.addEventListener('mousemove', e => { cx = e.clientX; cy = e.clientY; dot.style.cssText = `left:${cx}px;top:${cy}px`; cross.style.cssText = `left:${cx}px;top:${cy}px` });
+            (function tc() { rx += (cx - rx) * .18; ry += (cy - ry) * .18; ring.style.cssText = `left:${rx}px;top:${ry}px`; requestAnimationFrame(tc) })();
+            document.addEventListener('mousedown', () => document.body.classList.add('clicking'));
+            document.addEventListener('mouseup', () => document.body.classList.remove('clicking'));
+            document.addEventListener('mouseover', e => { if (e.target.closest('a,button,input')) document.body.classList.add('hov') });
+            document.addEventListener('mouseout', e => { if (e.target.closest('a,button,input')) document.body.classList.remove('hov') });
+        }
+
+        const cv = document.getElementById('bgCanvas'), ctx = cv.getContext('2d');
+        let W, H, pts = [];
+        function resize() { W = cv.width = innerWidth; H = cv.height = innerHeight } resize(); addEventListener('resize', resize);
+        class Pt { constructor() { this.reset() } reset() { this.x = Math.random() * W; this.y = Math.random() * H; this.sz = Math.random() * 1.8 + .4; this.vx = (Math.random() - .5) * .3; this.vy = (Math.random() - .5) * .3; this.op = Math.random() * .4 + .1; this.c = Math.random() > .6 ? '255,26,26' : Math.random() > .5 ? '61,126,255' : '0,255,212'; this.ph = Math.random() * Math.PI * 2; this.ps = .012 + Math.random() * .02 } tick() { this.x += this.vx; this.y += this.vy; this.ph += this.ps; if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset() } draw() { const a = this.op * (.65 + .35 * Math.sin(this.ph)); ctx.beginPath(); ctx.arc(this.x, this.y, this.sz, 0, Math.PI * 2); ctx.fillStyle = `rgba(${this.c},${a})`; ctx.shadowBlur = 8; ctx.shadowColor = `rgba(${this.c},.3)`; ctx.fill(); ctx.shadowBlur = 0 } }
+        for (let i = 0; i < (isMobile() ? 40 : 80); i++) pts.push(new Pt());
+        let pmx = -999, pmy = -999; document.addEventListener('mousemove', e => { pmx = e.clientX; pmy = e.clientY });
+        function animLoop() { ctx.clearRect(0, 0, W, H); const g = ctx.createRadialGradient(W / 2, H * .4, 0, W / 2, H * .4, Math.max(W, H) * .7); g.addColorStop(0, 'rgba(30,5,40,.3)'); g.addColorStop(1, 'rgba(4,4,10,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); if (pmx > 0 && !isMobile()) { const mg = ctx.createRadialGradient(pmx, pmy, 0, pmx, pmy, 200); mg.addColorStop(0, 'rgba(255,26,26,.05)'); mg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = mg; ctx.fillRect(0, 0, W, H) } const lim = isMobile() ? 70 : 120; for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) { const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y, d = Math.sqrt(dx * dx + dy * dy); if (d < lim) { ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.strokeStyle = `rgba(255,26,26,${(1 - d / lim) * .08})`; ctx.lineWidth = .5; ctx.stroke() } } pts.forEach(p => { p.tick(); p.draw() }); requestAnimationFrame(animLoop) }
+        animLoop();
+
+        const card = document.getElementById('theCard');
+        if (!isMobile()) { card.addEventListener('mousemove', e => { const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; card.style.transform = `perspective(1000px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-4px)` }); card.addEventListener('mouseleave', () => { card.style.transform = '' }) }
+
+        const TC = ['#FF1A3C', '#FF6B7A', '#FF8C00', '#FFB820', '#5592FF', '#00EFCC', '#FF00CC'];
+        function boom(x, y) { for (let i = 0; i < 12; i++) { const p = document.createElement('div'); p.className = 'bp'; const s = Math.random() * 6 + 3, c = TC[~~(Math.random() * TC.length)]; const a = Math.random() * 360, dist = 25 + Math.random() * 65; p.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:${c};--ex:${Math.cos(a * Math.PI / 180) * dist}px;--ey:${Math.sin(a * Math.PI / 180) * dist}px;box-shadow:0 0 ${s * 2}px ${c}`; document.body.appendChild(p); setTimeout(() => p.remove(), 520) } }
+
+        function showMsg(t, type) { const el = document.getElementById('msgBox'); el.className = 'msg ' + type; el.innerHTML = `<span>${type === 'err' ? '❌' : '✅'}</span><span>${t}</span>` }
+        function hideMsg() { document.getElementById('msgBox').className = 'msg' }
+        function toast(m, type = 'info') { const el = document.createElement('div'); el.className = 'toast ' + type; el.innerHTML = `<span>${{ ok: '✅', err: '❌', info: 'ℹ️' }[type] || 'ℹ️'}</span><span>${m}</span>`; document.getElementById('twrap').appendChild(el); setTimeout(() => { el.style.animation = 'tOut .3s ease forwards'; setTimeout(() => el.remove(), 300) }, 3000) }
+
+        // FIX: setLd now accepts optional label override so success path can show correct text
+        function setLd(on, label) {
+            document.getElementById('sp').style.display = on ? 'flex' : 'none';
+            document.getElementById('bTxt').textContent = on ? 'Signing in…' : (label || '🎬   Sign In');
+            document.getElementById('loginBtn').disabled = on;
+        }
+
+        function tgl() { const i = document.getElementById('password'), b = document.getElementById('tPwd'); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? '👁️' : '🙈' }
+
+        async function doLogin(e) {
+            if (e && !isMobile()) boom(e.clientX, e.clientY);
+            hideMsg();
+            const email = document.getElementById('email').value.trim();
+            const pass = document.getElementById('password').value;
+            if (!email || !pass) { showMsg('Please fill in all fields.', 'err'); return }
+            if (!email.includes('@')) { showMsg('Enter a valid email.', 'err'); return }
+            setLd(true);
+            try {
+                const res = await fetch(BASE + '/api/user/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password: pass })
+                });
+                const txt = await res.text();
+
+                if (!res.ok) {
+                    console.warn('[TickitFlow] Login failed:', res.status, txt);
+                    if (res.status === 401 || res.status === 403) {
+                        showMsg('Incorrect email or password. Please try again.', 'err');
+                    } else if (res.status >= 500) {
+                        showMsg('Something went wrong on our end. Please try again shortly.', 'err');
+                    } else {
+                        showMsg('Login failed. Please check your details and try again.', 'err');
+                    }
+                    setLd(false);
+                    return;
+                }
+
+                // Store token & email
+                localStorage.setItem('bms_token', txt);
+                localStorage.setItem('bms_email', email);
+
+                // Fetch user profile — GET /api/user/me exists per your controller
+                try {
+                    const meRes = await fetch(BASE + '/api/user/me', {
+                        headers: { 'Authorization': 'Bearer ' + txt }
+                    });
+                    if (meRes.ok) {
+                        const meData = await meRes.json();
+                        // FIX: backend User entity uses "name" not "username"
+                        localStorage.setItem('bms_userid', meData.id);
+                        localStorage.setItem('bms_username', meData.name || meData.username || email.split('@')[0]);
+                    }
+                } catch (_) { /* non-critical */ }
+
+                // Decode JWT for role
+                try {
+                    const payload = JSON.parse(
+                        atob(txt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))
+                    );
+                    let rawRole = payload.role || payload.roles || payload.authorities || payload.scope || '';
+                    if (Array.isArray(rawRole)) rawRole = rawRole[0] || '';
+                    rawRole = String(rawRole).replace(/[\[\]"'\s]/g, '').trim();
+                    localStorage.setItem('bms_role', rawRole);
+                    if (payload.sub && !localStorage.getItem('bms_username')) {
+                        localStorage.setItem('bms_username', payload.sub.split('@')[0]);
+                    }
+                } catch (_) { /* JWT decode failed */ }
+
+                // FIX: stop spinner before redirect
+                setLd(false);
+                showMsg('Login successful! Redirecting…', 'ok');
+                toast('Welcome back! 🎬', 'ok');
+                if (!isMobile()) {
+                    for (let i = 0; i < 5; i++) setTimeout(() => boom(Math.random() * innerWidth, Math.random() * innerHeight), i * 100);
+                }
+                const redir = new URLSearchParams(location.search).get('redirect') || 'index.html';
+                setTimeout(() => window.location.href = redir, 1300);
+
+            } catch (err) {
+                console.warn('[TickitFlow] Network error:', err);
+                showMsg('Unable to connect. Please check your connection and try again.', 'err');
+                setLd(false);
+            }
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && document.activeElement.tagName !== 'BUTTON') doLogin(null);
+        });
+
+        if (localStorage.getItem('bms_token')) window.location.href = 'index.html';
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0" />
+    <meta name="theme-color" content="#04040A" />
+    <title>Join TickitFlow — Create Account</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --black: #04040A;
+            --ink: #080810;
+            --ink2: #0E0E1C;
+            --panel: #141428;
+            --panel2: #1C1C34;
+            --edge: rgba(255, 255, 255, .055);
+            --edge2: rgba(255, 255, 255, .1);
+            --edge3: rgba(255, 255, 255, .18);
+            --white: #F0F0FF;
+            --mute: #6060A0;
+            --ghost: #28285A;
+            --red: #FF1A1A;
+            --red-lo: rgba(255, 26, 26, .12);
+            --red-glow: rgba(255, 26, 26, .4);
+            --gold: #FFB800;
+            --teal: #00FFD4;
+            --blue: #3D7EFF;
+            --H: 'Unbounded', sans-serif;
+            --B: 'Space Grotesk', sans-serif;
+        }
+
+        html {
+            height: 100%
+        }
+
+        body {
+            font-family: var(--B);
+            background: var(--black);
+            color: var(--white);
+            min-height: 100vh;
+            overflow-x: hidden;
+            cursor: none;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media(hover:none)and(pointer:coarse) {
+
+            body,
+            a,
+            button,
+            input {
+                cursor: auto !important
+            }
+
+            #cursor {
+                display: none !important
+            }
+
+            input,
+            select,
+            textarea {
+                font-size: 16px !important
+            }
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit
+        }
+
+        ::-webkit-scrollbar {
+            width: 2px
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--red)
+        }
+
+        #cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 99998;
+            pointer-events: none;
+            will-change: transform
+        }
+
+        .c-dot {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #fff;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width .12s, height .12s, background .12s;
+            mix-blend-mode: difference
+        }
+
+        .c-cross {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            transition: opacity .15s
+        }
+
+        .c-cross::before,
+        .c-cross::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, .65);
+            border-radius: 1px
+        }
+
+        .c-cross::before {
+            width: 18px;
+            height: 1px;
+            top: 0;
+            left: -9px
+        }
+
+        .c-cross::after {
+            width: 1px;
+            height: 18px;
+            top: -9px;
+            left: 0
+        }
+
+        .c-ring {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            border: 1px solid rgba(255, 255, 255, .3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width .22s cubic-bezier(.16, 1, .3, 1), height .22s cubic-bezier(.16, 1, .3, 1), border-color .15s
+        }
+
+        body.hov .c-dot {
+            width: 4px;
+            height: 4px;
+            background: var(--blue)
+        }
+
+        body.hov .c-ring {
+            width: 48px;
+            height: 48px;
+            border-color: rgba(61, 126, 255, .55)
+        }
+
+        body.clicking .c-dot {
+            width: 3px;
+            height: 3px
+        }
+
+        body.clicking .c-ring {
+            width: 22px;
+            height: 22px;
+            border-color: rgba(61, 126, 255, .9)
+        }
+
+        #bgCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none
+        }
+
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 900;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            background: rgba(4, 4, 10, .85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--edge)
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0
+        }
+
+        .brand-mark::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--red);
+            clip-path: polygon(0 15%, 50% 0, 100% 15%, 100% 85%, 50% 100%, 0 85%);
+            animation: bPulse 3s ease-in-out infinite
+        }
+
+        @keyframes bPulse {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.08)
+            }
+        }
+
+        .brand-f {
+            position: relative;
+            font-family: var(--H);
+            font-size: 14px;
+            font-weight: 900;
+            color: #fff
+        }
+
+        .brand-name {
+            font-family: var(--H);
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: -.5px;
+            color: var(--white)
+        }
+
+        .brand-name em {
+            color: var(--red);
+            font-style: normal
+        }
+
+        .nav-back {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--mute);
+            padding: 8px 18px;
+            border: 1px solid var(--edge2);
+            border-radius: 50px;
+            transition: .15s
+        }
+
+        .nav-back:hover {
+            color: var(--white);
+            border-color: var(--edge3)
+        }
+
+        .page {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 20px 40px;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1
+        }
+
+        .split {
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 60px;
+            align-items: center;
+            max-width: 1000px;
+            width: 100%
+        }
+
+        .card {
+            background: linear-gradient(160deg, rgba(8, 12, 30, .97) 0%, rgba(12, 8, 28, .99) 100%);
+            border: 1px solid var(--edge2);
+            border-radius: 28px;
+            padding: 36px;
+            box-shadow: 0 40px 120px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .04);
+            position: relative;
+            overflow: hidden;
+            transition: transform .4s cubic-bezier(.16, 1, .3, 1)
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -60%;
+            left: -60%;
+            width: 220%;
+            height: 220%;
+            background: conic-gradient(from 40deg at 50% 50%, transparent 0deg, rgba(61, 126, 255, .06) 60deg, transparent 120deg);
+            animation: cardRotate 10s linear infinite;
+            pointer-events: none
+        }
+
+        @keyframes cardRotate {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(61, 126, 255, .4), rgba(0, 255, 212, .3), transparent)
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 28px
+        }
+
+        .card-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--blue), #1a4dcc);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 8px 24px rgba(61, 126, 255, .3);
+            flex-shrink: 0
+        }
+
+        .card-hed {
+            font-family: var(--H);
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: -.5px
+        }
+
+        .card-sub {
+            font-size: 12px;
+            color: var(--mute);
+            margin-top: 2px
+        }
+
+        .fg2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 14px
+        }
+
+        .fg {
+            margin-bottom: 14px;
+            position: relative
+        }
+
+        .fl {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--mute);
+            margin-bottom: 7px
+        }
+
+        .iw {
+            position: relative
+        }
+
+        .ii {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 15px;
+            pointer-events: none;
+            z-index: 1
+        }
+
+        .fi {
+            width: 100%;
+            padding: 13px 16px 13px 44px;
+            background: rgba(255, 255, 255, .04);
+            border: 1.5px solid var(--edge2);
+            border-radius: 14px;
+            font-family: var(--B);
+            font-size: 14px;
+            color: var(--white);
+            outline: none;
+            transition: .2s;
+            -webkit-appearance: none
+        }
+
+        .fi::placeholder {
+            color: var(--mute)
+        }
+
+        .fi:focus {
+            border-color: var(--blue);
+            background: rgba(61, 126, 255, .05);
+            box-shadow: 0 0 0 4px rgba(61, 126, 255, .1)
+        }
+
+        .fi:focus~.iline {
+            width: 100%
+        }
+
+        .iline {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            width: 0;
+            background: linear-gradient(90deg, var(--blue), var(--teal));
+            border-radius: 2px;
+            transition: width .35s cubic-bezier(.16, 1, .3, 1)
+        }
+
+        .tgl-btn {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: none;
+            font-size: 16px;
+            padding: 4px;
+            color: var(--mute);
+            transition: .15s
+        }
+
+        .tgl-btn:hover {
+            color: var(--white)
+        }
+
+        .role-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px
+        }
+
+        .role-opt {
+            position: relative;
+            cursor: none
+        }
+
+        .role-opt input[type=radio] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0
+        }
+
+        .role-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, .04);
+            border: 1.5px solid var(--edge2);
+            border-radius: 14px;
+            cursor: none;
+            transition: .2s;
+            user-select: none
+        }
+
+        .role-opt input:checked+.role-label {
+            border-color: var(--blue);
+            background: rgba(61, 126, 255, .1);
+            box-shadow: 0 0 0 3px rgba(61, 126, 255, .15)
+        }
+
+        .role-opt input:checked+.role-label .role-check {
+            background: var(--blue);
+            border-color: var(--blue)
+        }
+
+        .role-opt input:checked+.role-label .role-check::after {
+            opacity: 1
+        }
+
+        .role-label:hover {
+            border-color: var(--edge3);
+            background: rgba(255, 255, 255, .07)
+        }
+
+        .role-emoji {
+            font-size: 20px;
+            flex-shrink: 0
+        }
+
+        .role-info {
+            flex: 1
+        }
+
+        .role-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--white)
+        }
+
+        .role-desc {
+            font-size: 10px;
+            color: var(--mute);
+            margin-top: 1px
+        }
+
+        .role-check {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid var(--edge3);
+            flex-shrink: 0;
+            position: relative;
+            transition: .2s
+        }
+
+        .role-check::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 6px;
+            height: 6px;
+            background: #fff;
+            border-radius: 50%;
+            opacity: 0;
+            transition: .15s
+        }
+
+        .str-bar {
+            height: 3px;
+            background: var(--ghost);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden
+        }
+
+        .str-fill {
+            height: 100%;
+            width: 0;
+            border-radius: 2px;
+            transition: width .35s, background .35s
+        }
+
+        .str-lbl {
+            font-size: 11px;
+            color: var(--mute);
+            margin-top: 5px;
+            transition: color .35s
+        }
+
+        .terms-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 16px 0
+        }
+
+        .terms-row input[type=checkbox] {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            margin-top: 2px;
+            accent-color: var(--blue);
+            cursor: none
+        }
+
+        .terms-lbl {
+            font-size: 12px;
+            color: var(--mute);
+            line-height: 1.5
+        }
+
+        .terms-lbl a {
+            color: var(--blue);
+            font-weight: 600
+        }
+
+        .msg {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin-bottom: 14px;
+            font-weight: 600
+        }
+
+        .msg.ok {
+            display: flex;
+            background: rgba(0, 255, 212, .1);
+            border: 1px solid rgba(0, 255, 212, .25);
+            color: var(--teal)
+        }
+
+        .msg.err {
+            display: flex;
+            background: var(--red-lo);
+            border: 1px solid rgba(255, 26, 26, .25);
+            color: #FF6B6B
+        }
+
+        .btn-main {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            font-family: var(--H);
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: .5px;
+            cursor: none;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--blue) 0%, #1a4dcc 100%);
+            color: #fff;
+            box-shadow: 0 8px 32px rgba(61, 126, 255, .35);
+            transition: transform .15s, box-shadow .15s
+        }
+
+        .btn-main::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, .15), transparent);
+            opacity: 0;
+            transition: .15s
+        }
+
+        .btn-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 44px rgba(61, 126, 255, .5)
+        }
+
+        .btn-main:hover::before {
+            opacity: 1
+        }
+
+        .btn-main:disabled {
+            opacity: .5;
+            pointer-events: none
+        }
+
+        .btn-inner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px
+        }
+
+        .sp {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, .3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .7s linear infinite
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .signin-link {
+            text-align: center;
+            font-size: 13px;
+            color: var(--mute);
+            margin-top: 18px
+        }
+
+        .signin-link a {
+            color: var(--blue);
+            font-weight: 700;
+            transition: .15s
+        }
+
+        .signin-link a:hover {
+            color: #7eb8ff
+        }
+
+        .scene {
+            position: relative;
+            padding: 0 20px 0 0
+        }
+
+        .scene-eyebrow {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--blue);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px
+        }
+
+        .scene-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--blue);
+            border-radius: 50%;
+            box-shadow: 0 0 0 0 rgba(61, 126, 255, .5);
+            animation: livePulse 1.5s infinite
+        }
+
+        @keyframes livePulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(61, 126, 255, .5)
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px transparent
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 transparent
+            }
+        }
+
+        .scene-title {
+            font-family: var(--H);
+            font-size: clamp(34px, 4.5vw, 58px);
+            font-weight: 900;
+            line-height: .92;
+            letter-spacing: -2px;
+            color: #fff;
+            margin-bottom: 24px;
+            text-shadow: 3px 3px 0 rgba(0, 0, 0, .5)
+        }
+
+        .scene-title span {
+            color: var(--blue);
+            display: block
+        }
+
+        .scene-sub {
+            font-size: 15px;
+            color: rgba(255, 255, 255, .45);
+            line-height: 1.7;
+            max-width: 360px;
+            margin-bottom: 36px
+        }
+
+        .perks {
+            display: flex;
+            flex-direction: column;
+            gap: 16px
+        }
+
+        .perk {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid var(--edge);
+            border-radius: 14px;
+            transition: .2s
+        }
+
+        .perk:hover {
+            background: rgba(61, 126, 255, .06);
+            border-color: rgba(61, 126, 255, .2)
+        }
+
+        .perk-icon {
+            font-size: 22px;
+            flex-shrink: 0
+        }
+
+        .perk-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 2px
+        }
+
+        .perk-sub {
+            font-size: 11px;
+            color: var(--mute)
+        }
+
+        .tw {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .toast {
+            background: var(--panel);
+            border: 1px solid var(--edge2);
+            border-radius: 14px;
+            padding: 13px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--white);
+            min-width: 240px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, .6);
+            animation: tIn .3s ease
+        }
+
+        .toast.ok {
+            border-left: 3px solid var(--teal)
+        }
+
+        .toast.err {
+            border-left: 3px solid var(--red)
+        }
+
+        .toast.info {
+            border-left: 3px solid var(--blue)
+        }
+
+        @keyframes tIn {
+            from {
+                transform: translateX(60px);
+                opacity: 0
+            }
+
+            to {
+                transform: none;
+                opacity: 1
+            }
+        }
+
+        @keyframes tOut {
+            to {
+                transform: translateX(60px);
+                opacity: 0
+            }
+        }
+
+        .bp {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 99999;
+            animation: boomOut .5s cubic-bezier(.2, .8, .3, 1) forwards
+        }
+
+        @keyframes boomOut {
+            0% {
+                transform: translate(-50%, -50%) scale(1)
+            }
+
+            100% {
+                transform: translate(calc(-50% + var(--ex)), calc(-50% + var(--ey))) scale(0);
+                opacity: 0
+            }
+        }
+
+        @media(max-width:800px) {
+            .split {
+                grid-template-columns: 1fr;
+                max-width: 480px
+            }
+
+            .scene {
+                display: none
+            }
+
+            .nav {
+                padding: 0 20px
+            }
+
+            .fg2 {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(max-width:480px) {
+            .page {
+                padding: 72px 16px 32px
+            }
+
+            .card {
+                padding: 24px 18px
+            }
+
+            .card-hed {
+                font-size: 18px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="bgCanvas"></canvas>
+    <div id="cursor">
+        <div class="c-dot" id="cDot"></div>
+        <div class="c-cross" id="cCross"></div>
+        <div class="c-ring" id="cRing"></div>
+    </div>
+
+    <nav class="nav">
+        <a class="brand" href="index.html">
+            <div class="brand-mark">
+                <div class="brand-f">T</div>
+            </div>
+            <div class="brand-name">TICKIT<em>FLOW</em></div>
+        </a>
+        <a href="login.html" class="nav-back">Already a member? →</a>
+    </nav>
+
+    <div class="page">
+        <div class="split">
+
+            <div class="card" id="theCard">
+                <div class="card-top">
+                    <div class="card-icon">🎟️</div>
+                    <div>
+                        <div class="card-hed">Create Account</div>
+                        <div class="card-sub">Free forever · No credit card needed</div>
+                    </div>
+                </div>
+                <div class="msg" id="msgBox"></div>
+
+                <div class="fg2">
+                    <div class="fg" style="margin-bottom:0">
+                        <label class="fl">Full Name</label>
+                        <div class="iw">
+                            <span class="ii">👤</span>
+                            <!--
+                                FIX: id kept as "fullname" for clarity.
+                                Sent to backend as "username" to match UserRequestDto field name.
+                            -->
+                            <input class="fi" type="text" id="fullname" placeholder="John Doe" autocomplete="name" />
+                            <div class="iline"></div>
+                        </div>
+                    </div>
+                    <div class="fg" style="margin-bottom:0">
+                        <label class="fl">Phone</label>
+                        <div class="iw">
+                            <span class="ii">📱</span>
+                            <input class="fi" type="tel" id="phone" placeholder="Optional" autocomplete="tel" />
+                            <div class="iline"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fg">
+                    <label class="fl">Email Address</label>
+                    <div class="iw">
+                        <span class="ii">✉️</span>
+                        <input class="fi" type="email" id="email" placeholder="you@example.com" autocomplete="email" />
+                        <div class="iline"></div>
+                    </div>
+                </div>
+
+                <div class="fg">
+                    <label class="fl">Password</label>
+                    <div class="iw">
+                        <span class="ii">🔒</span>
+                        <input class="fi" type="password" id="password" placeholder="Min 6 characters"
+                            autocomplete="new-password" oninput="chkStr(this.value)" />
+                        <button class="tgl-btn" id="tPwd1" type="button" onclick="tgl('password','tPwd1')">👁️</button>
+                        <div class="iline"></div>
+                    </div>
+                    <div class="str-bar">
+                        <div class="str-fill" id="sf"></div>
+                    </div>
+                    <div class="str-lbl" id="sl2">Enter a strong password</div>
+                </div>
+
+                <div class="fg">
+                    <label class="fl">Confirm Password</label>
+                    <div class="iw">
+                        <span class="ii">🔑</span>
+                        <input class="fi" type="password" id="confirm" placeholder="Repeat password"
+                            autocomplete="new-password" />
+                        <button class="tgl-btn" id="tPwd2" type="button" onclick="tgl('confirm','tPwd2')">👁️</button>
+                        <div class="iline"></div>
+                    </div>
+                </div>
+
+                <div class="fg">
+                    <label class="fl">Account Type</label>
+                    <div class="role-wrap">
+                        <div class="role-opt">
+                            <input type="radio" name="role" id="roleUser" value="USER" checked />
+                            <label class="role-label" for="roleUser">
+                                <span class="role-emoji">🎬</span>
+                                <div class="role-info">
+                                    <div class="role-name">User</div>
+                                    <div class="role-desc">Book tickets &amp; browse</div>
+                                </div>
+                                <div class="role-check"></div>
+                            </label>
+                        </div>
+                        <div class="role-opt">
+                            <input type="radio" name="role" id="roleAdmin" value="ADMIN" />
+                            <label class="role-label" for="roleAdmin">
+                                <span class="role-emoji">⚙️</span>
+                                <div class="role-info">
+                                    <div class="role-name">Admin</div>
+                                    <div class="role-desc">Manage movies &amp; shows</div>
+                                </div>
+                                <div class="role-check"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="terms-row">
+                    <input type="checkbox" id="terms" />
+                    <label class="terms-lbl" for="terms">I agree to the <a href="#">Terms of Service</a> and <a
+                            href="#">Privacy Policy</a></label>
+                </div>
+
+                <button class="btn-main" id="regBtn" onclick="doReg(event)">
+                    <div class="btn-inner">
+                        <div class="sp" id="sp"></div>
+                        <span id="bTxt">🎟️ &nbsp; Create My Account</span>
+                    </div>
+                </button>
+
+                <div class="signin-link">Already have an account? <a href="login.html">Sign in →</a></div>
+            </div>
+
+            <div class="scene">
+                <div class="scene-eyebrow">
+                    <div class="scene-dot"></div> JOIN THE EXPERIENCE
+                </div>
+                <h1 class="scene-title">YOUR<span>CINEMA</span>AWAITS.</h1>
+                <p class="scene-sub">Join millions of movie lovers on TickitFlow. Book seats, track your history, and
+                    never miss a show.</p>
+                <div class="perks">
+                    <div class="perk">
+                        <div class="perk-icon">⚡</div>
+                        <div>
+                            <div class="perk-title">Instant Booking</div>
+                            <div class="perk-sub">Reserve your seat in under 60 seconds</div>
+                        </div>
+                    </div>
+                    <div class="perk">
+                        <div class="perk-icon">🎫</div>
+                        <div>
+                            <div class="perk-title">Digital Tickets</div>
+                            <div class="perk-sub">QR code tickets stored in your profile</div>
+                        </div>
+                    </div>
+                    <div class="perk">
+                        <div class="perk-icon">🎬</div>
+                        <div>
+                            <div class="perk-title">All Languages</div>
+                            <div class="perk-sub">Hindi, English, Tamil, Telugu &amp; more</div>
+                        </div>
+                    </div>
+                    <div class="perk">
+                        <div class="perk-icon">🏆</div>
+                        <div>
+                            <div class="perk-title">Exclusive Offers</div>
+                            <div class="perk-sub">Member-only discounts and early access</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="tw" id="twrap"></div>
+
+    <script>
+        const BASE = localStorage.getItem('bms_base_url') || 'http://localhost:8080';
+        const isMobile = () => window.innerWidth <= 800 || !window.matchMedia('(pointer:fine)').matches;
+
+        if (!isMobile()) {
+            let cx = innerWidth / 2, cy = innerHeight / 2, rx = cx, ry = cy;
+            const dot = document.getElementById('cDot'), ring = document.getElementById('cRing'), cross = document.getElementById('cCross');
+            document.addEventListener('mousemove', e => { cx = e.clientX; cy = e.clientY; dot.style.cssText = `left:${cx}px;top:${cy}px`; cross.style.cssText = `left:${cx}px;top:${cy}px` });
+            (function tc() { rx += (cx - rx) * .18; ry += (cy - ry) * .18; ring.style.cssText = `left:${rx}px;top:${ry}px`; requestAnimationFrame(tc) })();
+            document.addEventListener('mousedown', () => document.body.classList.add('clicking'));
+            document.addEventListener('mouseup', () => document.body.classList.remove('clicking'));
+            document.addEventListener('mouseover', e => { if (e.target.closest('a,button,input')) document.body.classList.add('hov') });
+            document.addEventListener('mouseout', e => { if (e.target.closest('a,button,input')) document.body.classList.remove('hov') });
+        }
+
+        const cv = document.getElementById('bgCanvas'), ctx = cv.getContext('2d');
+        let W, H, pts = [];
+        function resize() { W = cv.width = innerWidth; H = cv.height = innerHeight } resize(); addEventListener('resize', resize);
+        class Pt { constructor() { this.reset() } reset() { this.x = Math.random() * W; this.y = Math.random() * H; this.sz = Math.random() * 1.8 + .4; this.vx = (Math.random() - .5) * .3; this.vy = (Math.random() - .5) * .3; this.op = Math.random() * .4 + .1; this.c = Math.random() > .5 ? '61,126,255' : Math.random() > .5 ? '0,255,212' : '255,184,0'; this.ph = Math.random() * Math.PI * 2; this.ps = .012 + Math.random() * .02 } tick() { this.x += this.vx; this.y += this.vy; this.ph += this.ps; if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset() } draw() { const a = this.op * (.65 + .35 * Math.sin(this.ph)); ctx.beginPath(); ctx.arc(this.x, this.y, this.sz, 0, Math.PI * 2); ctx.fillStyle = `rgba(${this.c},${a})`; ctx.shadowBlur = 8; ctx.shadowColor = `rgba(${this.c},.3)`; ctx.fill(); ctx.shadowBlur = 0 } }
+        for (let i = 0; i < (isMobile() ? 40 : 80); i++) pts.push(new Pt());
+        let pmx = -999, pmy = -999; document.addEventListener('mousemove', e => { pmx = e.clientX; pmy = e.clientY });
+        function animLoop() { ctx.clearRect(0, 0, W, H); const g = ctx.createRadialGradient(W * .7, H * .4, 0, W * .7, H * .4, Math.max(W, H) * .7); g.addColorStop(0, 'rgba(5,10,35,.3)'); g.addColorStop(1, 'rgba(4,4,10,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); if (pmx > 0 && !isMobile()) { const mg = ctx.createRadialGradient(pmx, pmy, 0, pmx, pmy, 200); mg.addColorStop(0, 'rgba(61,126,255,.05)'); mg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = mg; ctx.fillRect(0, 0, W, H) } const lim = isMobile() ? 70 : 120; for (let i = 0; i < pts.length; i++)for (let j = i + 1; j < pts.length; j++) { const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y, d = Math.sqrt(dx * dx + dy * dy); if (d < lim) { ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.strokeStyle = `rgba(61,126,255,${(1 - d / lim) * .08})`; ctx.lineWidth = .5; ctx.stroke() } } pts.forEach(p => { p.tick(); p.draw() }); requestAnimationFrame(animLoop) }
+        animLoop();
+
+        const card = document.getElementById('theCard');
+        if (!isMobile()) { card.addEventListener('mousemove', e => { const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; card.style.transform = `perspective(1000px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg) translateY(-3px)` }); card.addEventListener('mouseleave', () => { card.style.transform = '' }) }
+
+        const TC = ['#5592FF', '#8bbfff', '#00EFCC', '#FFB820', '#FF1A3C', '#FF00CC', '#00FFAA'];
+        function boom(x, y) { for (let i = 0; i < 12; i++) { const p = document.createElement('div'); p.className = 'bp'; const s = Math.random() * 6 + 3, c = TC[~~(Math.random() * TC.length)]; const a = Math.random() * 360, dist = 25 + Math.random() * 65; p.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:${c};--ex:${Math.cos(a * Math.PI / 180) * dist}px;--ey:${Math.sin(a * Math.PI / 180) * dist}px;box-shadow:0 0 ${s * 2}px ${c}`; document.body.appendChild(p); setTimeout(() => p.remove(), 520) } }
+
+        function chkStr(v) { const f = document.getElementById('sf'), l = document.getElementById('sl2'); if (!v) { f.style.width = '0'; l.textContent = 'Enter a strong password'; l.style.color = 'var(--mute)'; return } let s = 0; if (v.length >= 8) s++; if (/[A-Z]/.test(v)) s++; if (/[0-9]/.test(v)) s++; if (/[^A-Za-z0-9]/.test(v)) s++; const cfg = [{ w: '20%', bg: '#FF1A3C', t: 'Too weak' }, { w: '45%', bg: '#FF8C00', t: 'Fair' }, { w: '72%', bg: '#FFB820', t: 'Good 👍' }, { w: '100%', bg: '#00EFCC', t: 'Strong 💪' }]; const c = cfg[s - 1] || cfg[0]; f.style.width = c.w; f.style.background = c.bg; l.textContent = c.t; l.style.color = c.bg }
+
+        function tgl(id, btnId) { const i = document.getElementById(id), b = document.getElementById(btnId); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? '👁️' : '🙈' }
+        function showMsg(t, type) { const el = document.getElementById('msgBox'); el.className = 'msg ' + type; el.innerHTML = `<span>${type === 'err' ? '❌' : '✅'}</span><span>${t}</span>` }
+        function hideMsg() { document.getElementById('msgBox').className = 'msg' }
+        function toast(m, type = 'info') { const el = document.createElement('div'); el.className = 'toast ' + type; el.innerHTML = `<span>${{ ok: '✅', err: '❌', info: 'ℹ️' }[type] || 'ℹ️'}</span><span>${m}</span>`; document.getElementById('twrap').appendChild(el); setTimeout(() => { el.style.animation = 'tOut .3s ease forwards'; setTimeout(() => el.remove(), 300) }, 3000) }
+        function setLd(on) { document.getElementById('sp').style.display = on ? 'flex' : 'none'; document.getElementById('bTxt').textContent = on ? 'Creating account…' : '🎟️   Create My Account'; document.getElementById('regBtn').disabled = on }
+
+        async function doReg(e) {
+            if (e && !isMobile()) boom(e.clientX, e.clientY);
+            hideMsg();
+
+            // FIX: read from correct element id
+            const fullname = document.getElementById('fullname').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirm = document.getElementById('confirm').value;
+            const terms = document.getElementById('terms').checked;
+            const selectedRole = document.querySelector('input[name="role"]:checked')?.value || 'USER';
+
+            if (!fullname || !email || !password || !confirm) { showMsg('Please fill in all required fields.', 'err'); return }
+            if (!email.includes('@')) { showMsg('Enter a valid email address.', 'err'); return }
+            if (password.length < 6) { showMsg('Password must be at least 6 characters.', 'err'); return }
+            if (password !== confirm) { showMsg('Passwords do not match.', 'err'); return }
+            if (!terms) { showMsg('Please accept the Terms to continue.', 'err'); return }
+
+            setLd(true);
+
+            try {
+                /*
+                 * FIX — payload now matches UserRequestDto exactly:
+                 *   username    → String  (UserRequestDto.username  maps to User.name in service)
+                 *   email       → String
+                 *   password    → String
+                 *   phoneNumber → String  (camelCase, matches UserRequestDto.phoneNumber)
+                 *   role        → Set<roles>  sent as [{name:"USER"}] or [{name:"ADMIN"}]
+                 *                 roleid is NOT sent — the backend service must look it up by name.
+                 *                 If your UserService doesn't do that, see note below.
+                 */
+                const res = await fetch(BASE + '/api/user/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: fullname,
+                        email: email,
+                        password: password,
+                        phoneNumber: phone,
+                        role: [{ name: selectedRole }]
+                    })
+                });
+
+                if (res.ok) {
+                    showMsg('Account created! Redirecting to login…', 'ok');
+                    toast('Welcome to TickitFlow! 🎉🎬', 'ok');
+                    if (!isMobile()) for (let i = 0; i < 6; i++) setTimeout(() => boom(Math.random() * innerWidth, Math.random() * innerHeight), i * 130);
+                    localStorage.setItem('bms_reg_name', fullname);
+                    setTimeout(() => window.location.href = 'login.html', 1800);
+                } else {
+                    const txt = await res.text();
+                    console.warn('[TickitFlow] Registration failed:', res.status, txt);
+                    if (res.status === 409) {
+                        showMsg('An account with this email already exists.', 'err');
+                    } else if (res.status === 400) {
+                        showMsg('Invalid details. Please check your inputs and try again.', 'err');
+                    } else if (res.status >= 500) {
+                        showMsg('Something went wrong on our end. Please try again.', 'err');
+                    } else {
+                        showMsg('Registration failed. Please check your details.', 'err');
+                    }
+                }
+            } catch (err) {
+                console.warn('[TickitFlow] Network error:', err);
+                showMsg('Unable to connect. Please check your connection and try again.', 'err');
+            }
+
+            setLd(false);
+        }
+
+        document.addEventListener('keydown', e => { if (e.key === 'Enter' && document.activeElement.tagName !== 'BUTTON') doReg(null) });
+        if (localStorage.getItem('bms_token')) window.location.href = 'index.html';
+    </script>
+</body>
+
+</html>

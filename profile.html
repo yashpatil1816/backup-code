@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0" />
+    <meta name="theme-color" content="#04040A" />
+    <title>My Profile — TickitFlow</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700;900&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --black: #04040A;
+            --ink: #080810;
+            --ink2: #0E0E1C;
+            --panel: #141428;
+            --panel2: #1C1C34;
+            --edge: rgba(255, 255, 255, .055);
+            --edge2: rgba(255, 255, 255, .1);
+            --edge3: rgba(255, 255, 255, .18);
+            --white: #F0F0FF;
+            --mute: #6060A0;
+            --ghost: #28285A;
+            --red: #FF1A1A;
+            --red-lo: rgba(255, 26, 26, .12);
+            --red-glow: rgba(255, 26, 26, .35);
+            --gold: #FFB800;
+            --gold-lo: rgba(255, 184, 0, .12);
+            --teal: #00FFD4;
+            --teal-lo: rgba(0, 255, 212, .1);
+            --blue: #3D7EFF;
+            --blue-lo: rgba(61, 126, 255, .12);
+            --H: 'Unbounded', sans-serif;
+            --B: 'DM Sans', sans-serif;
+            --M: 'DM Mono', monospace
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            font-family: var(--B);
+            background: var(--black);
+            color: var(--white);
+            min-height: 100vh;
+            overflow-x: hidden
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit
+        }
+
+        ::-webkit-scrollbar {
+            width: 2px
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--red)
+        }
+
+        /* ── CURSOR (TickitFlow) ── */
+        #cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 99998;
+            pointer-events: none;
+            will-change: transform
+        }
+
+        .c-dot {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #fff;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width .12s, height .12s, background .12s;
+            mix-blend-mode: difference
+        }
+
+        .c-cross {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            transition: opacity .15s
+        }
+
+        .c-cross::before,
+        .c-cross::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, .65);
+            border-radius: 1px;
+            transition: background .15s
+        }
+
+        .c-cross::before {
+            width: 18px;
+            height: 1px;
+            top: 0;
+            left: -9px
+        }
+
+        .c-cross::after {
+            width: 1px;
+            height: 18px;
+            top: -9px;
+            left: 0
+        }
+
+        .c-ring {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            border: 1px solid rgba(255, 255, 255, .3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width .22s cubic-bezier(.16, 1, .3, 1), height .22s cubic-bezier(.16, 1, .3, 1), border-color .15s
+        }
+
+        body.hov .c-dot {
+            width: 4px;
+            height: 4px;
+            background: #FF2D55
+        }
+
+        body.hov .c-ring {
+            width: 48px;
+            height: 48px;
+            border-color: rgba(255, 45, 85, .55)
+        }
+
+        body.hov .c-cross::before,
+        body.hov .c-cross::after {
+            background: rgba(255, 45, 85, .5)
+        }
+
+        body.clicking .c-dot {
+            width: 3px;
+            height: 3px
+        }
+
+        body.clicking .c-ring {
+            width: 22px;
+            height: 22px;
+            border-color: rgba(255, 45, 85, .9)
+        }
+
+        body.clicking .c-cross {
+            opacity: 0
+        }
+
+        @media(hover:none)and(pointer:coarse) {
+
+            body,
+            a,
+            button {
+                cursor: auto !important
+            }
+
+            #cursor {
+                display: none !important
+            }
+
+            input,
+            select {
+                font-size: 16px !important
+            }
+        }
+
+        /* ── NAV ── */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 900;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 44px;
+            background: rgba(4, 4, 10, .94);
+            backdrop-filter: blur(32px);
+            border-bottom: 1px solid var(--edge)
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .brand-mark {
+            width: 36px;
+            height: 36px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .brand-mark::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--red);
+            clip-path: polygon(0 15%, 50% 0, 100% 15%, 100% 85%, 50% 100%, 0 85%);
+            animation: bPulse 3s ease-in-out infinite
+        }
+
+        @keyframes bPulse {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.08)
+            }
+        }
+
+        .brand-f {
+            position: relative;
+            font-family: var(--H);
+            font-size: 15px;
+            font-weight: 900;
+            color: #fff
+        }
+
+        .brand-name {
+            font-family: var(--H);
+            font-size: 19px;
+            font-weight: 900;
+            letter-spacing: -.5px;
+            color: var(--white)
+        }
+
+        .brand-name em {
+            color: var(--red);
+            font-style: normal
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2px
+        }
+
+        .nl {
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--mute);
+            transition: .15s;
+            cursor: pointer
+        }
+
+        .nl:hover,
+        .nl.on {
+            color: var(--white);
+            background: rgba(255, 255, 255, .06)
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 20px;
+            border-radius: 10px;
+            border: none;
+            font-family: var(--B);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .18s;
+            white-space: nowrap
+        }
+
+        .btn-red {
+            background: var(--red);
+            color: #fff
+        }
+
+        .btn-red:hover {
+            box-shadow: 0 0 24px var(--red-glow);
+            transform: translateY(-1px)
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, .06);
+            color: var(--white);
+            border: 1px solid var(--edge2)
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, .1)
+        }
+
+        .btn-sm {
+            padding: 7px 15px;
+            font-size: 12px;
+            border-radius: 8px
+        }
+
+        .btn-lg {
+            padding: 14px 32px;
+            font-size: 14px;
+            border-radius: 12px
+        }
+
+        .btn:disabled {
+            opacity: .35;
+            pointer-events: none
+        }
+
+        .ham {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 6px
+        }
+
+        .ham span {
+            display: block;
+            width: 22px;
+            height: 2px;
+            background: var(--white);
+            border-radius: 2px;
+            transition: .3s
+        }
+
+        .mob-nav {
+            position: fixed;
+            inset: 0;
+            z-index: 850;
+            background: var(--ink);
+            padding: 90px 36px 36px;
+            transform: translateX(100%);
+            transition: .4s cubic-bezier(.16, 1, .3, 1)
+        }
+
+        .mob-nav.open {
+            transform: none
+        }
+
+        .mob-nav a {
+            display: block;
+            font-family: var(--H);
+            font-size: 32px;
+            font-weight: 900;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--edge);
+            color: var(--white)
+        }
+
+        /* ── PAGE HERO ── */
+        .page-hero {
+            margin-top: 68px;
+            background: var(--ink2);
+            border-bottom: 1px solid var(--edge);
+            padding: 52px 44px 40px;
+            position: relative;
+            overflow: hidden
+        }
+
+        .page-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 60% 100% at 50% -10%, rgba(255, 26, 26, .09), transparent 70%)
+        }
+
+        .page-hero-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: flex-end;
+            gap: 28px;
+            flex-wrap: wrap
+        }
+
+        .avatar-big {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--red), #8b0000);
+            border: 3px solid rgba(255, 26, 26, .4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--H);
+            font-size: 34px;
+            font-weight: 900;
+            color: #fff;
+            box-shadow: 0 0 36px var(--red-glow);
+            flex-shrink: 0;
+            position: relative;
+            animation: avFloat 4s ease-in-out infinite
+        }
+
+        @keyframes avFloat {
+
+            0%,
+            100% {
+                box-shadow: 0 0 36px var(--red-glow)
+            }
+
+            50% {
+                box-shadow: 0 0 56px var(--red-glow), 0 0 100px rgba(255, 26, 26, .15)
+            }
+        }
+
+        .avatar-big::after {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 26, 26, .25);
+            animation: avPulse 2.5s ease-in-out infinite
+        }
+
+        @keyframes avPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: .5
+            }
+
+            50% {
+                transform: scale(1.06);
+                opacity: 1
+            }
+        }
+
+        .profile-info h1 {
+            font-family: var(--H);
+            font-size: clamp(26px, 4vw, 42px);
+            font-weight: 900;
+            letter-spacing: -1.5px;
+            margin-bottom: 6px
+        }
+
+        .email-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 4px 13px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid var(--edge2);
+            font-size: 13px;
+            color: var(--mute);
+            margin-bottom: 10px
+        }
+
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 11px;
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase
+        }
+
+        .role-badge.user {
+            background: var(--blue-lo);
+            border: 1px solid rgba(61, 126, 255, .22);
+            color: var(--blue)
+        }
+
+        .role-badge.admin {
+            background: var(--gold-lo);
+            border: 1px solid rgba(255, 184, 0, .22);
+            color: var(--gold)
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 32px;
+            flex-wrap: wrap;
+            margin-top: 18px
+        }
+
+        .stat {
+            text-align: center
+        }
+
+        .stat-num {
+            font-family: var(--H);
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: -1px
+        }
+
+        .stat-lbl {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--mute);
+            margin-top: 2px
+        }
+
+        /* ── LAYOUT ── */
+        .layout {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 40px 44px;
+            display: grid;
+            grid-template-columns: 268px 1fr;
+            gap: 24px;
+            align-items: start
+        }
+
+        .sidebar {
+            background: var(--ink2);
+            border: 1px solid var(--edge);
+            border-radius: 20px;
+            overflow: hidden;
+            position: sticky;
+            top: 88px
+        }
+
+        .sb-sec {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--edge)
+        }
+
+        .sb-sec:last-child {
+            border-bottom: none
+        }
+
+        .sb-item {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--mute);
+            cursor: pointer;
+            transition: .15s;
+            border: 1px solid transparent
+        }
+
+        .sb-item:hover {
+            background: rgba(255, 255, 255, .04);
+            color: var(--white)
+        }
+
+        .sb-item.on {
+            background: var(--red-lo);
+            color: var(--red);
+            border-color: rgba(255, 26, 26, .15)
+        }
+
+        .sb-item.danger {
+            color: rgba(255, 80, 80, .8)
+        }
+
+        .sb-item.danger:hover {
+            background: rgba(255, 26, 26, .08);
+            color: var(--red)
+        }
+
+        .sb-icon {
+            width: 18px;
+            text-align: center;
+            font-size: 15px
+        }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--ink2);
+            border: 1px solid var(--edge);
+            border-radius: 20px;
+            padding: 26px;
+            margin-bottom: 18px
+        }
+
+        .card-title {
+            font-family: var(--H);
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: -.4px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 9px
+        }
+
+        /* ── FORM ── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 13px
+        }
+
+        .form-grid .full {
+            grid-column: 1/-1
+        }
+
+        .fl {
+            display: flex;
+            flex-direction: column;
+            gap: 5px
+        }
+
+        .fl label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--mute)
+        }
+
+        .fl input {
+            background: rgba(255, 255, 255, .04);
+            border: 1.5px solid var(--edge2);
+            border-radius: 11px;
+            padding: 11px 15px;
+            font-family: var(--B);
+            font-size: 14px;
+            color: var(--white);
+            outline: none;
+            transition: .18s
+        }
+
+        .fl input:focus {
+            border-color: var(--red);
+            box-shadow: 0 0 0 3px var(--red-lo)
+        }
+
+        .fl input::placeholder {
+            color: var(--ghost)
+        }
+
+        .fl input:disabled {
+            opacity: .45;
+            cursor: not-allowed
+        }
+
+        /* ── BOOKING CARDS ── */
+        .bk-card {
+            background: var(--panel);
+            border: 1px solid var(--edge);
+            border-radius: 16px;
+            padding: 18px 20px;
+            margin-bottom: 13px;
+            position: relative;
+            overflow: hidden;
+            transition: .2s
+        }
+
+        .bk-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--red);
+            border-radius: 2px
+        }
+
+        .bk-card.cancelled::before {
+            background: var(--ghost)
+        }
+
+        .bk-card:hover {
+            border-color: var(--edge2);
+            transform: translateY(-1px)
+        }
+
+        .bk-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            gap: 10px;
+            flex-wrap: wrap
+        }
+
+        .bk-num {
+            font-family: var(--M);
+            font-size: 12px;
+            background: var(--panel2);
+            padding: 4px 10px;
+            border-radius: 6px;
+            color: var(--gold);
+            border: 1px solid var(--edge2)
+        }
+
+        .bk-movie {
+            font-family: var(--H);
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: -.4px;
+            margin-bottom: 3px
+        }
+
+        .bk-meta {
+            font-size: 13px;
+            color: var(--mute);
+            margin-bottom: 11px
+        }
+
+        .bk-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            background: var(--panel2);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 13px
+        }
+
+        .bk-label {
+            font-size: 10px;
+            color: var(--ghost);
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            margin-bottom: 3px;
+            font-weight: 600
+        }
+
+        .bk-val {
+            font-size: 13px;
+            font-weight: 700
+        }
+
+        .bk-actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: 700;
+            background: var(--panel2);
+            color: var(--mute);
+            border: 1px solid var(--edge)
+        }
+
+        .tag-green {
+            background: var(--teal-lo);
+            color: var(--teal);
+            border-color: rgba(0, 255, 212, .2)
+        }
+
+        .tag-red {
+            background: var(--red-lo);
+            color: var(--red);
+            border-color: rgba(255, 26, 26, .2)
+        }
+
+        .tag-gold {
+            background: var(--gold-lo);
+            color: var(--gold);
+            border-color: rgba(255, 184, 0, .2)
+        }
+
+        .sk {
+            background: linear-gradient(90deg, var(--panel) 0%, var(--panel2) 50%, var(--panel) 100%);
+            background-size: 200%;
+            animation: skSh 1.5s infinite;
+            border-radius: 6px
+        }
+
+        @keyframes skSh {
+            0% {
+                background-position: -200% 0
+            }
+
+            100% {
+                background-position: 200% 0
+            }
+        }
+
+        /* ── TICKET MODAL ── */
+        .ov {
+            position: fixed;
+            inset: 0;
+            z-index: 6000;
+            background: rgba(0, 0, 0, .88);
+            backdrop-filter: blur(20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: .25s
+        }
+
+        .ov.open {
+            opacity: 1;
+            pointer-events: all
+        }
+
+        /* Cancel modal */
+        .modal-sm {
+            background: var(--panel);
+            border: 1px solid var(--edge2);
+            border-radius: 22px;
+            width: 100%;
+            max-width: 400px;
+            transform: scale(.92) translateY(28px);
+            transition: .25s cubic-bezier(.16, 1, .3, 1)
+        }
+
+        .ov.open .modal-sm {
+            transform: none
+        }
+
+        .mh {
+            padding: 22px 24px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .mt {
+            font-family: var(--H);
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: -.4px
+        }
+
+        .mc {
+            width: 32px;
+            height: 32px;
+            background: var(--panel2);
+            border: none;
+            border-radius: 8px;
+            color: var(--mute);
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: .15s
+        }
+
+        .mc:hover {
+            background: var(--edge);
+            color: var(--white)
+        }
+
+        .mb {
+            padding: 18px 24px 24px
+        }
+
+        /* Ticket modal */
+        .ticket-modal {
+            width: 100%;
+            max-width: 480px;
+            transform: scale(.92) translateY(28px);
+            transition: .3s cubic-bezier(.16, 1, .3, 1)
+        }
+
+        .ov.open .ticket-modal {
+            transform: none
+        }
+
+        /* ── THE TICKET ── */
+        .ticket {
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            color: #111;
+            font-family: var(--B);
+            position: relative;
+            box-shadow: 0 32px 80px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .08)
+        }
+
+        /* STATUS STRIPE */
+        .ticket-status-bar {
+            padding: 8px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase
+        }
+
+        .ticket-status-bar.confirmed {
+            background: linear-gradient(90deg, #00e6b8, #00FFD4);
+            color: #003d32
+        }
+
+        .ticket-status-bar.cancelled {
+            background: linear-gradient(90deg, #ff3333, #ff6666);
+            color: #fff
+        }
+
+        .ticket-status-bar.pending {
+            background: linear-gradient(90deg, #e6a000, #FFB800);
+            color: #3d2a00
+        }
+
+        /* HERO TOP SECTION */
+        .ticket-top {
+            background: linear-gradient(160deg, #06060f 0%, #130008 55%, #06060f 100%);
+            padding: 24px 26px 20px;
+            position: relative;
+            overflow: hidden
+        }
+
+        .ticket-top::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            left: -40px;
+            right: -40px;
+            height: 200px;
+            background: radial-gradient(ellipse 70% 100% at 60% 0%, rgba(255, 26, 26, .25), transparent 70%)
+        }
+
+        .ticket-top::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 26, 26, .4), transparent)
+        }
+
+        /* BRAND ROW */
+        .ticket-brand {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1
+        }
+
+        .ticket-brand-left {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .ticket-brand-mark {
+            width: 26px;
+            height: 26px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .ticket-brand-mark::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: #FF1A1A;
+            clip-path: polygon(0 15%, 50% 0, 100% 15%, 100% 85%, 50% 100%, 0 85%)
+        }
+
+        .ticket-brand-f {
+            position: relative;
+            font-family: 'Unbounded', sans-serif;
+            font-size: 10px;
+            font-weight: 900;
+            color: #fff
+        }
+
+        .ticket-brand-name {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 13px;
+            font-weight: 900;
+            color: #F0F0FF;
+            letter-spacing: -.2px
+        }
+
+        .ticket-brand-name em {
+            color: #FF1A1A;
+            font-style: normal
+        }
+
+        .ticket-type-badge {
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 3px 9px;
+            border-radius: 50px;
+            background: rgba(255, 26, 26, .15);
+            border: 1px solid rgba(255, 26, 26, .3);
+            color: rgba(255, 100, 100, .9)
+        }
+
+        /* MOVIE TITLE AREA */
+        .ticket-movie-area {
+            position: relative;
+            z-index: 1
+        }
+
+        .ticket-movie {
+            font-family: 'Unbounded', sans-serif;
+            font-size: clamp(20px, 5vw, 28px);
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: -1.5px;
+            line-height: 1.1;
+            margin-bottom: 10px;
+            text-transform: uppercase
+        }
+
+        .ticket-meta-pills {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap
+        }
+
+        .ticket-pill {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, .08);
+            color: rgba(255, 255, 255, .65);
+            border: 1px solid rgba(255, 255, 255, .12)
+        }
+
+        .ticket-pill.red {
+            background: rgba(255, 26, 26, .18);
+            border-color: rgba(255, 26, 26, .3);
+            color: rgba(255, 120, 120, .9)
+        }
+
+        /* TEAR DIVIDER */
+        .ticket-divider {
+            display: flex;
+            align-items: center;
+            position: relative;
+            margin: 0 -1px;
+            background: linear-gradient(135deg, #06060f, #130008)
+        }
+
+        .ticket-divider::before,
+        .ticket-divider::after {
+            content: '';
+            display: block;
+            width: 20px;
+            height: 20px;
+            background: #141428;
+            border-radius: 50%;
+            flex-shrink: 0;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06)
+        }
+
+        .ticket-divider-inner {
+            flex: 1;
+            border-top: 2px dashed rgba(255, 255, 255, .12);
+            margin: 0 6px
+        }
+
+        .ticket-divider-label {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a0a18;
+            border: 1px solid rgba(255, 26, 26, .25);
+            border-radius: 50px;
+            padding: 2px 12px;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255, 80, 80, .8);
+            white-space: nowrap
+        }
+
+        /* BODY */
+        .ticket-body {
+            background: #fff;
+            padding: 20px 26px 22px
+        }
+
+        /* INFO GRID - 3 columns */
+        .ticket-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0;
+            margin-bottom: 16px;
+            border: 1px solid #ebebf5;
+            border-radius: 14px;
+            overflow: hidden
+        }
+
+        .ticket-info-item {
+            padding: 12px 14px;
+            border-right: 1px solid #ebebf5;
+            border-bottom: 1px solid #ebebf5
+        }
+
+        .ticket-info-item:nth-child(3n) {
+            border-right: none
+        }
+
+        .ticket-info-item:nth-last-child(-n+3) {
+            border-bottom: none
+        }
+
+        .ticket-info-label {
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #b0b0c8;
+            margin-bottom: 4px
+        }
+
+        .ticket-info-value {
+            font-size: 13px;
+            font-weight: 700;
+            color: #111;
+            line-height: 1.3
+        }
+
+        /* SEATS ROW */
+        .ticket-seats-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, #f8f8ff, #f2f2fa);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            border: 1px solid #e8e8f5
+        }
+
+        .ticket-seats-label {
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #b0b0c8;
+            white-space: nowrap
+        }
+
+        .ticket-seats-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px
+        }
+
+        .ticket-seat-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 36px;
+            padding: 5px 10px;
+            background: #fff;
+            border: 1.5px solid #d0d0e8;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #333;
+            font-family: 'DM Mono', monospace;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .06)
+        }
+
+        /* BOTTOM STRIP: AMOUNT + QR side by side */
+        .ticket-bottom-strip {
+            display: flex;
+            gap: 14px;
+            align-items: stretch
+        }
+
+        .ticket-amount-block {
+            flex: 1;
+            background: linear-gradient(145deg, #080812, #120008);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden
+        }
+
+        .ticket-amount-block::before {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, rgba(255, 26, 26, .2), transparent 70%);
+            border-radius: 50%
+        }
+
+        .ticket-amount-label {
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, .4);
+            margin-bottom: 6px
+        }
+
+        .ticket-amount-val {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 26px;
+            font-weight: 900;
+            color: #00FFD4;
+            letter-spacing: -1px;
+            line-height: 1
+        }
+
+        .ticket-amount-method {
+            font-size: 10px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, .35);
+            margin-top: 8px
+        }
+
+        .ticket-bnum-dark {
+            font-family: 'DM Mono', monospace;
+            font-size: 9px;
+            color: rgba(255, 255, 255, .25);
+            margin-top: 6px;
+            letter-spacing: .5px
+        }
+
+        /* QR BLOCK */
+        .ticket-qr-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 12px 14px;
+            background: #f8f8ff;
+            border: 1px solid #e8e8f5;
+            border-radius: 14px
+        }
+
+        .ticket-qr-img {
+            width: 100px;
+            height: 100px;
+            border-radius: 8px;
+            object-fit: cover
+        }
+
+        .ticket-qr-placeholder {
+            width: 100px;
+            height: 100px;
+            border-radius: 8px;
+            background: #efeffa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: #bbb;
+            font-size: 10px;
+            border: 2px dashed #ddd
+        }
+
+        .ticket-qr-hint {
+            font-size: 9px;
+            color: #bbb;
+            text-align: center;
+            max-width: 100px;
+            line-height: 1.4
+        }
+
+        .ticket-bnum {
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            color: #888;
+            text-align: center;
+            letter-spacing: .5px
+        }
+
+        .ticket-modal-actions {
+            padding: 14px 16px;
+            display: flex;
+            gap: 8px
+        }
+
+        /* ── TOAST ── */
+        .tw {
+            position: fixed;
+            bottom: 26px;
+            right: 26px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .toast {
+            background: var(--panel);
+            border: 1px solid var(--edge2);
+            border-radius: 12px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            min-width: 230px;
+            box-shadow: 0 14px 44px rgba(0, 0, 0, .8);
+            animation: tIn .35s cubic-bezier(.16, 1, .3, 1)
+        }
+
+        .toast.ok {
+            border-left: 3px solid var(--teal)
+        }
+
+        .toast.err {
+            border-left: 3px solid var(--red)
+        }
+
+        .toast.info {
+            border-left: 3px solid var(--blue)
+        }
+
+        @keyframes tIn {
+            from {
+                transform: translateX(70px);
+                opacity: 0
+            }
+
+            to {
+                transform: none;
+                opacity: 1
+            }
+        }
+
+        @keyframes tOut {
+            to {
+                transform: translateX(70px);
+                opacity: 0
+            }
+        }
+
+        /* ── RESPONSIVE ── */
+        @media(max-width:880px) {
+            .nav {
+                padding: 0 20px;
+                height: 62px
+            }
+
+            .nav-links {
+                display: none
+            }
+
+            .ham {
+                display: flex
+            }
+
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 20px
+            }
+
+            .sidebar {
+                position: static
+            }
+
+            .page-hero {
+                padding: 46px 20px 28px
+            }
+        }
+
+        @media(max-width:560px) {
+            .nav {
+                padding: 0 16px
+            }
+
+            .layout {
+                padding: 14px
+            }
+
+            .page-hero {
+                padding: 38px 16px 22px
+            }
+
+            .avatar-big {
+                width: 78px;
+                height: 78px;
+                font-size: 26px
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr
+            }
+
+            .bk-grid {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .ticket-info-grid {
+                grid-template-columns: 1fr
+            }
+
+            .ticket-modal {
+                max-width: 100%
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="cursor">
+        <div class="c-dot" id="cDot"></div>
+        <div class="c-cross" id="cCross"></div>
+        <div class="c-ring" id="cRing"></div>
+    </div>
+
+    <!-- NAV -->
+    <nav class="nav">
+        <a class="brand" href="index.html">
+            <div class="brand-mark">
+                <div class="brand-f">T</div>
+            </div>
+            <div class="brand-name">TICKIT<em>FLOW</em></div>
+        </a>
+        <div class="nav-links">
+            <a class="nl" href="index.html">Home</a>
+            <a class="nl" href="movies.html">Films</a>
+            <a class="nl" href="theaters.html">Venues</a>
+            <a class="nl" href="bookings.html" onclick="return checkAuthNav(event,'bookings.html')">My Tickets</a>
+            <a class="nl admin-only" href="admin.html" style="display:none">Admin</a>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+            <a href="movies.html" class="btn btn-ghost btn-sm">🎬 Films</a>
+            <button class="btn btn-red btn-sm" onclick="doLogout()">Sign Out</button>
+            <div class="ham" id="ham"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+    <div class="mob-nav" id="mobNav">
+        <a href="index.html">Home</a><a href="movies.html">Films</a>
+        <a href="bookings.html">My Tickets</a><a href="#" onclick="doLogout()">Sign Out</a>
+    </div>
+
+    <!-- PAGE HERO -->
+    <div class="page-hero">
+        <div class="page-hero-inner">
+            <div class="avatar-big" id="bigAvatar">U</div>
+            <div class="profile-info">
+                <h1 id="profileName">Loading...</h1>
+                <div class="email-badge">✉️ <span id="profileEmail">—</span></div><br>
+                <div class="role-badge user" id="roleBadge">👤 Member</div>
+                <div class="stats-row">
+                    <div class="stat">
+                        <div class="stat-num" id="statBookings">—</div>
+                        <div class="stat-lbl">Bookings</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-num" id="statSpend">—</div>
+                        <div class="stat-lbl">Total Spent</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-num" id="statSeats">—</div>
+                        <div class="stat-lbl">Seats Booked</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LAYOUT -->
+    <div class="layout">
+        <!-- SIDEBAR -->
+        <aside>
+            <div class="sidebar">
+                <div class="sb-sec">
+                    <div class="sb-item on" id="tab-profile" onclick="showTab('profile')"><span
+                            class="sb-icon">👤</span> My Profile</div>
+                    <div class="sb-item" id="tab-bookings" onclick="showTab('bookings')"><span class="sb-icon">🎫</span>
+                        My Bookings</div>
+                    <div class="sb-item" id="tab-password" onclick="showTab('password')"><span class="sb-icon">🔒</span>
+                        Change Password</div>
+                </div>
+                <div class="sb-sec">
+                    <a href="movies.html" class="sb-item"><span class="sb-icon">🎬</span> Browse Films</a>
+                    <a href="booking.html" class="sb-item"><span class="sb-icon">🎟️</span> Book Tickets</a>
+                    <div class="sb-item" id="adminLink" style="display:none" onclick="location.href='admin.html'"><span
+                            class="sb-icon">⚡</span> Admin Panel</div>
+                    <div class="sb-item danger" onclick="doLogout()"><span class="sb-icon">🚪</span> Sign Out</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <div id="mainContent">
+            <div class="card">
+                <div style="height:200px;display:flex;align-items:center;justify-content:center;color:var(--mute)">
+                    Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CANCEL MODAL -->
+    <div class="ov" id="cancelOv" onclick="if(event.target===this)closeOv('cancelOv')">
+        <div class="modal-sm">
+            <div class="mh">
+                <div class="mt">Cancel Booking?</div><button class="mc" onclick="closeOv('cancelOv')">✕</button>
+            </div>
+            <div class="mb">
+                <div style="color:var(--mute);font-size:14px;line-height:1.7;margin-bottom:18px">This action cannot be
+                    undone. Your refund will be processed within 5–7 business days if eligible.</div>
+                <div style="display:flex;gap:10px">
+                    <button class="btn btn-red btn-lg" style="flex:1;justify-content:center" id="confirmCancelBtn">Yes,
+                        Cancel</button>
+                    <button class="btn btn-ghost btn-lg" style="flex:1;justify-content:center"
+                        onclick="closeOv('cancelOv')">Keep It</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TICKET MODAL -->
+    <div class="ov" id="ticketOv" onclick="if(event.target===this)closeOv('ticketOv')">
+        <div class="ticket-modal">
+            <div class="ticket" id="ticketBody"><!-- rendered by JS --></div>
+            <div class="ticket-modal-actions" style="justify-content:center">
+                <button class="btn btn-ghost btn-sm" onclick="closeOv('ticketOv')">✕ Close</button>
+                <button class="btn btn-ghost btn-sm" onclick="printTicket()">🖨️ Print</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="tw" id="tw"></div>
+
+    <script>
+        const BASE = 'http://localhost:8080';
+        let currentUserId = null, allBookings = [], cancelTarget = null;
+
+        const token = localStorage.getItem('bms_token');
+        const email = localStorage.getItem('bms_email');
+        const role = localStorage.getItem('bms_role') || '';
+        const storedName = localStorage.getItem('bms_username');
+        if (!token) { window.location.href = 'login.html'; }
+
+        /* ── CURSOR ── */
+        let cx = innerWidth / 2, cy = innerHeight / 2, rx = cx, ry = cy;
+        const _cDot = document.getElementById('cDot'), _cRing = document.getElementById('cRing'), _cCross = document.getElementById('cCross');
+        document.addEventListener('mousemove', e => { cx = e.clientX; cy = e.clientY; _cDot.style.cssText = `left:${cx}px;top:${cy}px`; if (_cCross) _cCross.style.cssText = `left:${cx}px;top:${cy}px`; });
+        (function tc() { rx += (cx - rx) * .18; ry += (cy - ry) * .18; _cRing.style.cssText = `left:${rx}px;top:${ry}px`; requestAnimationFrame(tc) })();
+        document.addEventListener('mousedown', () => document.body.classList.add('clicking'));
+        document.addEventListener('mouseup', () => document.body.classList.remove('clicking'));
+        document.querySelectorAll('a,button,.sb-item,.btn').forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('hov'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('hov'));
+        });
+        // Also handle dynamically rendered buttons via delegation
+        document.addEventListener('mouseover', e => {
+            if (e.target.closest('a,button,.sb-item,.btn')) document.body.classList.add('hov');
+        });
+        document.addEventListener('mouseout', e => {
+            if (e.target.closest('a,button,.sb-item,.btn')) document.body.classList.remove('hov');
+        });
+
+        /* ── UTILS ── */
+        async function api(m, p, b) {
+            try {
+                const o = { method: m, headers: { 'Content-Type': 'application/json', 'Authorization': token ? `Bearer ${token}` : '' } };
+                if (b) o.body = JSON.stringify(b);
+                const r = await fetch(BASE + p, o);
+                const txt = await r.text();
+                let d; try { d = JSON.parse(txt) } catch { d = txt }
+                return { ok: r.ok, data: d }
+            } catch { return { ok: false, data: {} } }
+        }
+        function toast(msg, type = 'info') {
+            const el = document.createElement('div');
+            el.className = 'toast ' + type;
+            el.innerHTML = `<span>${{ ok: '✅', err: '❌', info: 'ℹ️' }[type] || 'ℹ️'}</span><span>${msg}</span>`;
+            document.getElementById('tw').appendChild(el);
+            setTimeout(() => { el.style.animation = 'tOut .3s forwards'; setTimeout(() => el.remove(), 300) }, 3200);
+        }
+        function openOv(id) { document.getElementById(id).classList.add('open'); document.body.style.overflow = 'hidden'; }
+        function closeOv(id) { document.getElementById(id).classList.remove('open'); document.body.style.overflow = ''; }
+        function doLogout() {
+            ['bms_token', 'bms_email', 'bms_role', 'bms_username'].forEach(k => localStorage.removeItem(k));
+            window.location.href = 'login.html';
+        }
+        function fmtTime(s) { if (!s) return '—'; return new Date(s).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) }
+        function fmtDate(s) { if (!s) return '—'; return new Date(s).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) }
+        function statusTag(s) {
+            const m = { CONFIRMED: 'tag-green CONFIRMED ✓', CANCELLED: 'tag-red CANCELLED', PENDING: 'tag-gold PENDING' };
+            const parts = (m[s] || '').split(' '); const cls = parts[0]; const lbl = parts.slice(1).join(' ') || s;
+            return `<span class="tag ${cls}">${lbl}</span>`;
+        }
+        document.getElementById('ham').addEventListener('click', () => {
+            document.getElementById('mobNav').classList.toggle('open');
+        });
+
+        /* ── INIT DISPLAY ── */
+        function initDisplay() {
+            const initial = (storedName || email || 'U')[0].toUpperCase();
+            document.getElementById('bigAvatar').textContent = initial;
+            document.getElementById('profileEmail').textContent = email || '—';
+            const cleanRole = (role.replace(/[\[\]]/g, '').replace('ROLE_', ''));
+            if (cleanRole === 'ADMIN') {
+                document.getElementById('roleBadge').className = 'role-badge admin';
+                document.getElementById('roleBadge').textContent = '⚡ Admin';
+                document.getElementById('adminLink').style.display = 'flex';
+                document.querySelectorAll('.admin-only').forEach(el => el.style.display = el.tagName === 'A' ? 'flex' : 'flex');
+            }
+        }
+        initDisplay();
+
+        /* ── TABS ── */
+        function showTab(tab) {
+            document.querySelectorAll('.sb-item').forEach(el => el.classList.remove('on'));
+            const tabEl = document.getElementById('tab-' + tab);
+            if (tabEl) tabEl.classList.add('on');
+            if (tab === 'profile') renderProfile();
+            else if (tab === 'bookings') renderBookings();
+            else if (tab === 'password') renderPasswordForm();
+        }
+
+        /* ── LOAD USER DATA ── */
+        async function loadUserData() {
+            // Use /api/user/me if possible (JWT-based), fallback to list
+            const r = await api('GET', '/api/user/me');
+            let user = null;
+            if (r.ok && r.data && r.data.id) {
+                user = r.data;
+            } else {
+                const listR = await api('GET', '/api/user/list');
+                if (listR.ok && Array.isArray(listR.data)) user = listR.data.find(u => u.email === email);
+            }
+            if (user) {
+                currentUserId = user.id;
+                const name = user.username || user.name || email?.split('@')[0] || 'User';
+                localStorage.setItem('bms_username', name);
+                document.getElementById('profileName').textContent = name;
+                document.getElementById('bigAvatar').textContent = name[0].toUpperCase();
+
+                const br = await api('GET', `/api/booking/user/${user.id}`);
+                if (br.ok && Array.isArray(br.data)) {
+                    allBookings = br.data;
+                    const totalSpent = br.data.reduce((a, b) => a + (b.totalAmount || 0), 0);
+                    const totalSeats = br.data.reduce((a, b) => a + (b.showSeat?.length || b.showSeatList?.length || 0), 0);
+                    document.getElementById('statBookings').textContent = br.data.length;
+                    document.getElementById('statSpend').textContent = '₹' + totalSpent.toLocaleString('en-IN');
+                    document.getElementById('statSeats').textContent = totalSeats;
+                }
+            }
+            renderProfile();
+        }
+
+        /* ── PROFILE TAB ── */
+        async function renderProfile() {
+            const r = await api('GET', '/api/user/me');
+            let user = null;
+            if (r.ok && r.data?.id) { user = r.data; }
+            else {
+                const lr = await api('GET', '/api/user/list');
+                if (lr.ok && Array.isArray(lr.data)) user = lr.data.find(u => u.email === email);
+            }
+            const name = user?.username || user?.name || storedName || email?.split('@')[0] || '';
+            const phone = user?.phoneNumber || user?.phonenumber || '';
+
+            document.getElementById('mainContent').innerHTML = `
+  <div class="card">
+    <div class="card-title"><span>👤</span> Personal Information</div>
+    <div class="form-grid">
+      <div class="fl"><label>Full Name</label><input type="text" id="pName" value="${name}" placeholder="Your name"/></div>
+      <div class="fl"><label>Email Address</label><input type="email" id="pEmail" value="${email || ''}" disabled/></div>
+      <div class="fl"><label>Phone Number</label><input type="tel" id="pPhone" value="${phone}" placeholder="10-digit number"/></div>
+      <div class="fl"><label>User ID</label><input type="text" value="${currentUserId || '—'}" disabled style="font-family:var(--M)"/></div>
+    </div>
+    <button class="btn btn-red" style="margin-top:18px" onclick="saveProfile()">💾 Save Changes</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>🎬</span> Recent Bookings</div>
+    ${allBookings.length === 0
+                    ? `<div style="text-align:center;padding:44px;color:var(--mute)">
+           <div style="font-size:48px;margin-bottom:14px">🎟️</div>
+           <div style="font-family:var(--H);font-size:16px;color:var(--white);margin-bottom:8px">No bookings yet</div>
+           <div style="margin-bottom:18px;font-size:13px">Your tickets will appear here after your first booking.</div>
+           <a href="movies.html" class="btn btn-red">Browse Films →</a>
+         </div>`
+                    : allBookings.slice(0, 3).map(b => bookingCardHTML(b)).join('')
+                }
+    ${allBookings.length > 3
+                    ? `<button onclick="showTab('bookings')" style="display:block;width:100%;text-align:center;padding:13px;color:var(--blue);font-size:13px;font-weight:700;background:none;border:none;cursor:none">View all ${allBookings.length} bookings →</button>`
+                    : ''}
+  </div>`;
+        }
+
+        /* ── BOOKINGS TAB ── */
+        function renderBookings() {
+            document.getElementById('mainContent').innerHTML = `
+  <div class="card">
+    <div class="card-title">
+      <span>🎫</span> All My Bookings
+      <span style="font-size:13px;background:var(--panel2);padding:2px 10px;border-radius:20px;font-family:var(--H)">${allBookings.length}</span>
+    </div>
+    ${allBookings.length === 0
+                    ? `<div style="text-align:center;padding:44px;color:var(--mute)">
+           <div style="font-size:48px;margin-bottom:14px">📭</div>
+           <div style="font-family:var(--H);font-size:16px;color:var(--white);margin-bottom:8px">No bookings yet</div>
+           <a href="movies.html" class="btn btn-red" style="margin-top:12px">Browse Films →</a>
+         </div>`
+                    : allBookings.map(b => bookingCardHTML(b)).join('')
+                }
+  </div>`;
+        }
+
+        /* ── PASSWORD TAB ── */
+        function renderPasswordForm() {
+            document.getElementById('mainContent').innerHTML = `
+  <div class="card">
+    <div class="card-title"><span>🔒</span> Change Password</div>
+    <div style="max-width:400px">
+      <div class="fl" style="margin-bottom:13px"><label>Current Password</label><input type="password" id="curPwd" placeholder="Current password"/></div>
+      <div class="fl" style="margin-bottom:13px"><label>New Password</label><input type="password" id="newPwd" placeholder="New password (min 8 chars)"/></div>
+      <div class="fl" style="margin-bottom:20px"><label>Confirm New Password</label><input type="password" id="conPwd" placeholder="Repeat new password"/></div>
+      <button class="btn btn-red" onclick="savePassword()">🔒 Update Password</button>
+    </div>
+  </div>`;
+        }
+
+        /* ── BOOKING CARD HTML ── */
+        function bookingCardHTML(b) {
+            const seats = b.showSeat || b.showSeatList || b.showSeats || [];
+            const seatNums = seats.map(s => s.seat?.seatNumber || s.seatNumber || s.id).filter(Boolean).join(', ') || '—';
+            const isConf = (b.status === 'CONFIRMED' || b.Status === 'CONFIRMED');
+            const isCancelled = (b.status === 'CANCELLED' || b.Status === 'CANCELLED');
+            return `<div class="bk-card ${isCancelled ? 'cancelled' : ''}" id="bk${b.id}">
+  <div class="bk-head">
+    <div class="bk-num">${b.bookingNumber || 'BMS-' + b.id}</div>
+    ${statusTag(b.status || b.Status)}
+  </div>
+  <div class="bk-movie">${b.show?.movie?.movieName || 'Movie'}</div>
+  <div class="bk-meta">📅 ${fmtTime(b.show?.startTime)} &nbsp;·&nbsp; 🏛️ ${b.show?.screen?.theater?.name || 'Theater'}</div>
+  <div class="bk-grid">
+    <div><div class="bk-label">Seats</div><div class="bk-val" style="font-family:var(--M);font-size:12px">${seatNums}</div></div>
+    <div><div class="bk-label">Amount</div><div class="bk-val" style="color:var(--teal)">₹${(b.totalAmount || 0).toLocaleString('en-IN')}</div></div>
+    <div><div class="bk-label">Payment</div><div class="bk-val">${b.payment?.paymentMethod || '—'}</div></div>
+  </div>
+  <div class="bk-actions">
+    <button class="btn btn-ghost btn-sm" style="color:var(--teal);border-color:rgba(0,255,212,.25)" onclick="viewTicket(${b.id})">🎫 View Ticket</button>
+    ${isConf ? `<button class="btn btn-ghost btn-sm" style="color:var(--red);border-color:rgba(255,26,26,.3)" onclick="promptCancel(${b.id})">Cancel</button>` : ''}
+    <a href="booking.html" class="btn btn-ghost btn-sm">Book Again</a>
+  </div>
+</div>`;
+        }
+
+        /* ── VIEW TICKET ── */
+        async function viewTicket(bookingId) {
+            openOv('ticketOv');
+            document.getElementById('ticketBody').innerHTML = `
+    <div style="background:#fff;border-radius:24px;padding:60px;text-align:center;color:#999">
+      <div style="font-size:32px;margin-bottom:12px;animation:skSh 1s infinite">⏳</div>
+      <div style="font-size:14px">Loading ticket...</div>
+    </div>`;
+
+            // Find booking in already-loaded data
+            const booking = allBookings.find(b => b.id === bookingId);
+            if (!booking) { toast('Booking not found', 'err'); closeOv('ticketOv'); return; }
+
+            // Try to fetch ticket with QR from backend
+            let qrBase64 = null;
+            try {
+                const tr = await api('GET', `/api/ticket/booking/${booking.bookingNumber}`);
+                if (tr.ok && tr.data?.qrCodeBase64) qrBase64 = tr.data.qrCodeBase64;
+            } catch (e) { /* QR not available, show without */ }
+
+            renderTicketModal(booking, qrBase64);
+        }
+
+        function renderTicketModal(b, qrBase64) {
+            const seats = b.showSeat || b.showSeatList || b.showSeats || [];
+            const seatNums = seats.map(s => s.seat?.seatNumber || s.seatNumber).filter(Boolean);
+            const status = (b.status || b.Status || '').toUpperCase();
+            const statusClass = status === 'CONFIRMED' ? 'confirmed' : status === 'CANCELLED' ? 'cancelled' : 'pending';
+
+            const seatChips = seatNums.length
+                ? seatNums.map(s => `<span class="ticket-seat-chip">${s}</span>`).join('')
+                : `<span class="ticket-seat-chip">—</span>`;
+
+            const qrSection = qrBase64
+                ? `<img class="ticket-qr-img" src="data:image/png;base64,${qrBase64}" alt="QR Code"/>`
+                : `<div class="ticket-qr-placeholder">
+         <div style="font-size:32px">▦</div>
+         <div>QR unavailable</div>
+       </div>`;
+
+            document.getElementById('ticketBody').innerHTML = `
+    <div class="ticket-status-bar ${statusClass}">
+      ${status === 'CONFIRMED' ? '✔ CONFIRMED &nbsp;·&nbsp; VALID TICKET' : status === 'CANCELLED' ? '✕ CANCELLED &nbsp;·&nbsp; NOT VALID' : '⏳ PENDING CONFIRMATION'}
+    </div>
+
+    <div class="ticket-top">
+      <div class="ticket-brand">
+        <div class="ticket-brand-left">
+          <div class="ticket-brand-mark"><div class="ticket-brand-f">B</div></div>
+          <div class="ticket-brand-name">TICKIT<em>FLOW</em></div>
+        </div>
+        <div class="ticket-type-badge">Cinema Ticket</div>
+      </div>
+      <div class="ticket-movie-area">
+        <div class="ticket-movie">${b.show?.movie?.movieName || 'Movie'}</div>
+        <div class="ticket-meta-pills">
+          <span class="ticket-pill">${b.show?.movie?.language || 'Hindi'}</span>
+          <span class="ticket-pill">${b.show?.movie?.genre || 'Feature Film'}</span>
+          <span class="ticket-pill red">${b.show?.screen?.screenName || 'Screen'}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ticket-divider">
+      <div class="ticket-divider-inner"></div>
+      <div class="ticket-divider-label">✂ tear here</div>
+    </div>
+
+    <div class="ticket-body">
+      <div class="ticket-info-grid">
+        <div class="ticket-info-item">
+          <div class="ticket-info-label">Date & Time</div>
+          <div class="ticket-info-value">${fmtTime(b.show?.startTime)}</div>
+        </div>
+        <div class="ticket-info-item">
+          <div class="ticket-info-label">Venue</div>
+          <div class="ticket-info-value">${b.show?.screen?.theater?.name || '—'}</div>
+        </div>
+        <div class="ticket-info-item">
+          <div class="ticket-info-label">City</div>
+          <div class="ticket-info-value">${b.show?.screen?.theater?.city || '—'}</div>
+        </div>
+        <div class="ticket-info-item">
+          <div class="ticket-info-label">Payment</div>
+          <div class="ticket-info-value">${b.payment?.paymentMethod || '—'}</div>
+        </div>
+        <div class="ticket-info-item" style="grid-column:span 2">
+          <div class="ticket-info-label">Transaction ID</div>
+          <div class="ticket-info-value" style="font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.5px">${b.payment?.transactionId || '—'}</div>
+        </div>
+      </div>
+
+      <div class="ticket-seats-section">
+        <div class="ticket-seats-label">Seats &nbsp;(${seatNums.length || 0})</div>
+        <div class="ticket-seats-list">${seatChips}</div>
+      </div>
+
+      <div class="ticket-bottom-strip">
+        <div class="ticket-amount-block">
+          <div>
+            <div class="ticket-amount-label">Total Paid</div>
+            <div class="ticket-amount-val">₹${(b.totalAmount || 0).toLocaleString('en-IN')}</div>
+            <div class="ticket-amount-method">${b.payment?.paymentMethod || ''}</div>
+          </div>
+          <div class="ticket-bnum-dark">${b.bookingNumber || 'BMS-' + b.id}</div>
+        </div>
+        <div class="ticket-qr-block">
+          ${qrSection}
+          <div class="ticket-qr-hint">Scan at entrance</div>
+        </div>
+      </div>
+    </div>`;
+        }
+
+        function printTicket() {
+            const content = document.getElementById('ticketBody').innerHTML;
+            const win = window.open('', '_blank', 'width=520,height=800');
+            win.document.write(`<!DOCTYPE html><html><head><title>Ticket</title>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@900&family=DM+Sans:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+    <style>
+      *{box-sizing:border-box;margin:0;padding:0}
+      body{font-family:'DM Sans',sans-serif;background:#f0f0f8;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+      .ticket{background:#fff;border-radius:20px;overflow:hidden;max-width:480px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,.15);color:#111}
+      .ticket-top{background:linear-gradient(135deg,#0a0a1a,#1a0a0a);padding:24px 24px 20px;position:relative}
+      .ticket-brand{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+      .ticket-brand-name{font-family:'Unbounded',sans-serif;font-size:14px;font-weight:900;color:#F0F0FF;letter-spacing:-.3px}
+      .ticket-brand-name em{color:#FF1A1A;font-style:normal}
+      .ticket-movie{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:900;color:#fff;letter-spacing:-1px;line-height:1.2;margin-bottom:6px}
+      .ticket-lang{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:50px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.7)}
+      .ticket-status-bar{padding:8px 24px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+      .ticket-status-bar.confirmed{background:linear-gradient(90deg,#00e6b8,#00FFD4);color:#003d32}
+      .ticket-status-bar.cancelled{background:linear-gradient(90deg,#ff3333,#ff6666);color:#fff}
+      .ticket-status-bar.pending{background:linear-gradient(90deg,#e6a000,#FFB800);color:#3d2a00}
+      .ticket-top{background:linear-gradient(160deg,#06060f 0%,#130008 55%,#06060f 100%);padding:24px 26px 20px;position:relative;overflow:hidden}
+      .ticket-brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+      .ticket-brand-left{display:flex;align-items:center;gap:8px}
+      .ticket-brand-mark{width:26px;height:26px;position:relative;display:flex;align-items:center;justify-content:center}
+      .ticket-brand-mark::before{content:'';position:absolute;inset:0;background:#FF1A1A;clip-path:polygon(0 15%,50% 0,100% 15%,100% 85%,50% 100%,0 85%)}
+      .ticket-brand-f{position:relative;font-family:'Unbounded',sans-serif;font-size:10px;font-weight:900;color:#fff}
+      .ticket-brand-name{font-family:'Unbounded',sans-serif;font-size:13px;font-weight:900;color:#F0F0FF;letter-spacing:-.2px}
+      .ticket-brand-name em{color:#FF1A1A;font-style:normal}
+      .ticket-type-badge{font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;padding:3px 9px;border-radius:50px;background:rgba(255,26,26,.15);border:1px solid rgba(255,26,26,.3);color:rgba(255,100,100,.9)}
+      .ticket-movie{font-family:'Unbounded',sans-serif;font-size:24px;font-weight:900;color:#fff;letter-spacing:-1.5px;line-height:1.1;margin-bottom:10px;text-transform:uppercase}
+      .ticket-meta-pills{display:flex;gap:6px;flex-wrap:wrap}
+      .ticket-pill{font-size:10px;font-weight:700;padding:3px 10px;border-radius:50px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.12)}
+      .ticket-pill.red{background:rgba(255,26,26,.18);border-color:rgba(255,26,26,.3);color:rgba(255,120,120,.9)}
+      .ticket-divider{display:flex;align-items:center;position:relative;margin:0 -1px;background:linear-gradient(135deg,#06060f,#130008)}
+      .ticket-divider::before,.ticket-divider::after{content:'';display:block;width:20px;height:20px;background:#f0f0f8;border-radius:50%;flex-shrink:0}
+      .ticket-divider-inner{flex:1;border-top:2px dashed rgba(255,255,255,.12);margin:0 6px}
+      .ticket-divider-label{position:absolute;left:50%;transform:translateX(-50%);background:#1a0a18;border:1px solid rgba(255,26,26,.25);border-radius:50px;padding:2px 12px;font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:rgba(255,80,80,.8);white-space:nowrap}
+      .ticket-body{background:#fff;padding:20px 26px 22px}
+      .ticket-info-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;margin-bottom:16px;border:1px solid #ebebf5;border-radius:14px;overflow:hidden}
+      .ticket-info-item{padding:12px 14px;border-right:1px solid #ebebf5;border-bottom:1px solid #ebebf5}
+      .ticket-info-item:nth-child(3n){border-right:none}
+      .ticket-info-item:nth-last-child(-n+3){border-bottom:none}
+      .ticket-info-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:#b0b0c8;margin-bottom:4px}
+      .ticket-info-value{font-size:13px;font-weight:700;color:#111;line-height:1.3}
+      .ticket-seats-section{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#f8f8ff,#f2f2fa);border-radius:12px;padding:12px 16px;margin-bottom:16px;border:1px solid #e8e8f5}
+      .ticket-seats-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:#b0b0c8;white-space:nowrap}
+      .ticket-seats-list{display:flex;flex-wrap:wrap;gap:5px}
+      .ticket-seat-chip{display:inline-flex;align-items:center;justify-content:center;min-width:36px;padding:5px 10px;background:#fff;border:1.5px solid #d0d0e8;border-radius:8px;font-size:12px;font-weight:800;color:#333;font-family:'DM Mono',monospace}
+      .ticket-bottom-strip{display:flex;gap:14px;align-items:stretch}
+      .ticket-amount-block{flex:1;background:linear-gradient(145deg,#080812,#120008);border-radius:14px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+      .ticket-amount-label{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:rgba(255,255,255,.4);margin-bottom:6px}
+      .ticket-amount-val{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:900;color:#00FFD4;letter-spacing:-1px;line-height:1}
+      .ticket-amount-method{font-size:10px;font-weight:700;color:rgba(255,255,255,.35);margin-top:8px}
+      .ticket-bnum-dark{font-family:'DM Mono',monospace;font-size:9px;color:rgba(255,255,255,.25);margin-top:6px;letter-spacing:.5px}
+      .ticket-qr-block{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 14px;background:#f8f8ff;border:1px solid #e8e8f5;border-radius:14px}
+      .ticket-qr-img{width:100px;height:100px;border-radius:8px;object-fit:cover}
+      .ticket-qr-placeholder{width:100px;height:100px;border-radius:8px;background:#efeffa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#bbb;font-size:10px;border:2px dashed #ddd}
+      .ticket-qr-hint{font-size:9px;color:#bbb;text-align:center;max-width:100px;line-height:1.4}
+    <\/style><\/head><body><div class="ticket">${content}<\/div><\/body><\/html>`);
+            win.document.close();
+            setTimeout(() => win.print(), 800);
+        }
+
+        /* ── SAVE PROFILE ── */
+        async function saveProfile() {
+            const name = document.getElementById('pName')?.value?.trim();
+            const phone = document.getElementById('pPhone')?.value?.trim();
+            if (!name) { toast('Name is required', 'err'); return; }
+            if (!currentUserId) { toast('User ID not found. Please re-login.', 'err'); return; }
+            const r = await api('PUT', '/api/user/update', { id: currentUserId, username: name, email, phoneNumber: phone });
+            if (r.ok) {
+                localStorage.setItem('bms_username', name);
+                document.getElementById('profileName').textContent = name;
+                document.getElementById('bigAvatar').textContent = name[0].toUpperCase();
+                toast('Profile updated! ✅', 'ok');
+            } else { toast(r.data?.message || 'Update failed', 'err'); }
+        }
+
+        /* ── SAVE PASSWORD ── */
+        async function savePassword() {
+            const np = document.getElementById('newPwd')?.value;
+            const cp = document.getElementById('conPwd')?.value;
+            if (!np || np.length < 8) { toast('Password must be at least 8 characters', 'err'); return; }
+            if (np !== cp) { toast('Passwords do not match', 'err'); return; }
+            toast('Password change requires re-registration in this version', 'info');
+        }
+
+        /* ── CANCEL ── */
+        function promptCancel(id) {
+            cancelTarget = id;
+            openOv('cancelOv');
+            document.getElementById('confirmCancelBtn').onclick = doCancel;
+        }
+        async function doCancel() {
+            closeOv('cancelOv');
+            toast('Cancelling...', 'info');
+            const r = await api('PUT', `/api/booking/cancel/${cancelTarget}`);
+            if (r.ok) {
+                toast('Booking cancelled ✅', 'ok');
+                await loadUserData();
+                renderBookings();
+            } else { toast(r.data?.message || 'Cancellation failed', 'err'); }
+        }
+
+        loadUserData();
+    </script>
+</body>
+
+</html>

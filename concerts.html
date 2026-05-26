@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0" />
+    <meta name="theme-color" content="#0A0008" />
+    <title>Concerts & Events — TickitFlow</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700;900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --bg: #0A0008;
+            --bg2: #110010;
+            --panel: #1A0520;
+            --panel2: #220830;
+            --edge: rgba(255, 255, 255, .06);
+            --edge2: rgba(255, 255, 255, .11);
+            --white: #FFF0FF;
+            --mute: #6040A0;
+            --ghost: #2A0840;
+            --pu: #CC44FF;
+            --pu2: #8800CC;
+            --pu-lo: rgba(204, 68, 255, .1);
+            --pu-glow: rgba(204, 68, 255, .4);
+            --ye: #FFE600;
+            --red: #FF2244;
+            --teal: #00FFD4;
+            --H: 'Unbounded', sans-serif;
+            --B: 'Space Grotesk', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            font-family: var(--B);
+            background: var(--bg);
+            color: var(--white);
+            min-height: 100vh;
+            overflow-x: hidden;
+            cursor: none
+        }
+
+        @media(hover:none)and(pointer:coarse) {
+
+            body,
+            a,
+            button {
+                cursor: auto !important
+            }
+
+            #cursor {
+                display: none !important
+            }
+
+            input {
+                font-size: 16px !important
+            }
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit
+        }
+
+        ::-webkit-scrollbar {
+            width: 2px
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--pu)
+        }
+
+        #cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 99998;
+            pointer-events: none;
+            will-change: transform
+        }
+
+        .c-dot {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: var(--ye);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width .1s, height .1s
+        }
+
+        .c-ring {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            border: 1.5px solid rgba(204, 68, 255, .7);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width .18s cubic-bezier(.16, 1, .3, 1), height .18s cubic-bezier(.16, 1, .3, 1)
+        }
+
+        body.hov .c-dot {
+            width: 4px;
+            height: 4px
+        }
+
+        body.hov .c-ring {
+            width: 42px;
+            height: 42px;
+            border-color: var(--ye);
+            border-width: 2px
+        }
+
+        body.clicking .c-ring {
+            width: 16px;
+            height: 16px
+        }
+
+        #pgbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 9999;
+            height: 3px;
+            background: linear-gradient(90deg, var(--pu), var(--ye));
+            transform-origin: left;
+            transform: scaleX(0)
+        }
+
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 900;
+            height: 66px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 44px;
+            background: rgba(10, 0, 8, .85);
+            backdrop-filter: blur(28px);
+            border-bottom: 1px solid var(--edge)
+        }
+
+        .nav.inked {
+            background: rgba(10, 0, 8, .97)
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0
+        }
+
+        .brand-mark::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--pu);
+            clip-path: polygon(0 15%, 50% 0, 100% 15%, 100% 85%, 50% 100%, 0 85%);
+            animation: bPulse 3s ease-in-out infinite
+        }
+
+        @keyframes bPulse {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.1)
+            }
+        }
+
+        .brand-f {
+            position: relative;
+            font-family: var(--H);
+            font-size: 13px;
+            font-weight: 900;
+            color: #fff
+        }
+
+        .brand-name {
+            font-family: var(--H);
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: -.5px;
+            color: var(--white)
+        }
+
+        .brand-name em {
+            color: var(--pu);
+            font-style: normal
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1px
+        }
+
+        .nl {
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--mute);
+            transition: .1s;
+            text-decoration: none;
+            white-space: nowrap
+        }
+
+        .nl:hover {
+            color: var(--white);
+            background: rgba(204, 68, 255, .08)
+        }
+
+        .nl.on {
+            color: var(--ye);
+            background: rgba(255, 230, 0, .06)
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .btn-n {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 18px;
+            border-radius: 9px;
+            font-family: var(--B);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: none;
+            transition: .1s;
+            border: none;
+            text-decoration: none;
+            white-space: nowrap
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, .06);
+            color: var(--white);
+            border: 1px solid var(--edge2)
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, .1)
+        }
+
+        .btn-pu {
+            background: var(--pu);
+            color: #fff
+        }
+
+        .btn-pu:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px var(--pu-glow)
+        }
+
+        .nav-av-wrap {
+            position: relative
+        }
+
+        .nav-av {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--pu), var(--pu2));
+            border: 2px solid rgba(204, 68, 255, .35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--H);
+            font-size: 12px;
+            font-weight: 900;
+            color: #fff;
+            cursor: none;
+            transition: .2s;
+            flex-shrink: 0
+        }
+
+        .nav-av:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 14px var(--pu-glow)
+        }
+
+        .nav-dd {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: var(--panel);
+            border: 1px solid var(--edge2);
+            border-radius: 16px;
+            padding: 8px;
+            min-width: 195px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .95);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-6px) scale(.97);
+            transition: opacity .12s, transform .12s cubic-bezier(.16, 1, .3, 1);
+            z-index: 1000
+        }
+
+        .nav-av-wrap.open .nav-dd {
+            opacity: 1;
+            pointer-events: all;
+            transform: none
+        }
+
+        .dd-u {
+            padding: 11px 13px;
+            border-bottom: 1px solid var(--edge);
+            margin-bottom: 4px
+        }
+
+        .dd-n {
+            font-family: var(--H);
+            font-size: 12px;
+            font-weight: 700
+        }
+
+        .dd-e {
+            font-size: 11px;
+            color: var(--mute);
+            margin-top: 2px
+        }
+
+        .dd-it {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--mute);
+            cursor: none;
+            transition: .1s;
+            text-decoration: none
+        }
+
+        .dd-it:hover {
+            background: rgba(204, 68, 255, .1);
+            color: var(--white)
+        }
+
+        .dd-it.dng:hover {
+            background: rgba(255, 34, 68, .08);
+            color: var(--red)
+        }
+
+        .ham {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: none;
+            padding: 5px
+        }
+
+        .ham span {
+            display: block;
+            width: 20px;
+            height: 2px;
+            background: var(--white);
+            border-radius: 2px;
+            transition: .3s
+        }
+
+        .ham.open span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg)
+        }
+
+        .ham.open span:nth-child(2) {
+            opacity: 0
+        }
+
+        .ham.open span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg)
+        }
+
+        .mob-nav {
+            position: fixed;
+            inset: 0;
+            z-index: 850;
+            background: var(--bg2);
+            padding: 88px 32px 32px;
+            transform: translateX(100%);
+            transition: .38s cubic-bezier(.16, 1, .3, 1)
+        }
+
+        .mob-nav.open {
+            transform: none
+        }
+
+        .mob-nav a {
+            display: block;
+            font-family: var(--H);
+            font-size: 32px;
+            font-weight: 900;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--edge);
+            color: var(--white)
+        }
+
+        /* HERO — FESTIVAL POSTER */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            position: relative;
+            overflow: hidden
+        }
+
+        .hero-shapes {
+            position: absolute;
+            inset: 0;
+            pointer-events: none
+        }
+
+        .hs {
+            position: absolute;
+            border-radius: 50%
+        }
+
+        .hs1 {
+            width: 60vw;
+            height: 60vw;
+            top: -20%;
+            left: -15%;
+            background: var(--pu);
+            opacity: .16;
+            border-radius: 40% 60% 55% 45%/45% 55% 60% 40%;
+            animation: blob 12s ease-in-out infinite;
+            filter: blur(1px)
+        }
+
+        .hs2 {
+            width: 45vw;
+            height: 45vw;
+            bottom: -15%;
+            right: -10%;
+            background: var(--ye);
+            opacity: .1;
+            border-radius: 55% 45% 40% 60%/60% 40% 45% 55%;
+            animation: blob 15s ease-in-out infinite reverse;
+            filter: blur(1px)
+        }
+
+        .hs3 {
+            width: 32vw;
+            height: 32vw;
+            top: 25%;
+            right: 15%;
+            background: var(--red);
+            opacity: .09;
+            border-radius: 60% 40% 55% 45%/40% 60% 45% 55%;
+            animation: blob 9s ease-in-out infinite 2s;
+            filter: blur(2px)
+        }
+
+        @keyframes blob {
+
+            0%,
+            100% {
+                border-radius: 40% 60% 55% 45%/45% 55% 60% 40%
+            }
+
+            50% {
+                border-radius: 55% 45% 40% 60%/60% 40% 45% 55%
+            }
+        }
+
+        .hero-grain {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            opacity: .45;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            animation: grain .5s steps(1) infinite
+        }
+
+        @keyframes grain {
+            0% {
+                transform: translate(0, 0)
+            }
+
+            25% {
+                transform: translate(-2px, 2px)
+            }
+
+            50% {
+                transform: translate(2px, -1px)
+            }
+
+            75% {
+                transform: translate(-1px, 3px)
+            }
+
+            100% {
+                transform: translate(1px, -2px)
+            }
+        }
+
+        .hero-halftone {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: .035;
+            background-image: radial-gradient(circle, var(--ye) 1px, transparent 1px);
+            background-size: 22px 22px
+        }
+
+        .hero-stripe {
+            position: absolute;
+            top: 0;
+            right: 44px;
+            width: 5px;
+            height: 100%;
+            background: var(--ye);
+            z-index: 3
+        }
+
+        .hero-fog {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            background: linear-gradient(to top, var(--bg) 0%, rgba(10, 0, 8, .72) 38%, rgba(10, 0, 8, .18) 72%, transparent 100%)
+        }
+
+        .hero-body {
+            position: relative;
+            z-index: 5;
+            padding: 120px 52px 76px;
+            max-width: 960px
+        }
+
+        .poster-eyebrow {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: var(--ye);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px
+        }
+
+        .poster-eyebrow::before {
+            content: '';
+            width: 36px;
+            height: 2px;
+            background: var(--ye)
+        }
+
+        .poster-eyebrow::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(255, 230, 0, .35), transparent)
+        }
+
+        .poster-title {
+            font-family: var(--H);
+            font-size: clamp(60px, 11vw, 130px);
+            font-weight: 900;
+            line-height: .82;
+            letter-spacing: -4px;
+            text-transform: uppercase;
+            margin-bottom: 18px
+        }
+
+        .poster-title .outline {
+            -webkit-text-stroke: 2px var(--ye);
+            color: transparent;
+            display: block
+        }
+
+        .poster-title .solid {
+            color: var(--white);
+            display: block
+        }
+
+        .poster-title .gradient {
+            background: linear-gradient(135deg, var(--pu), var(--ye));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block
+        }
+
+        .poster-sub {
+            font-size: 14px;
+            color: rgba(255, 255, 255, .38);
+            max-width: 440px;
+            line-height: 1.7;
+            margin: 20px 0 34px;
+            font-style: italic
+        }
+
+        .poster-acts {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 36px
+        }
+
+        .btn-poster {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 32px;
+            font-family: var(--H);
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: none;
+            transition: .12s;
+            border: none;
+            text-decoration: none
+        }
+
+        .btn-ye {
+            background: var(--ye);
+            color: #000;
+            box-shadow: 5px 5px 0 var(--pu)
+        }
+
+        .btn-ye:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 7px 7px 0 var(--pu)
+        }
+
+        .btn-yl-out {
+            background: transparent;
+            color: var(--ye);
+            border: 2px solid var(--ye)
+        }
+
+        .btn-yl-out:hover {
+            background: var(--ye);
+            color: #000
+        }
+
+        .genre-strip {
+            display: flex;
+            gap: 0;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none
+        }
+
+        .genre-strip::-webkit-scrollbar {
+            display: none
+        }
+
+        .gpill {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 20px;
+            font-family: var(--H);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: none;
+            transition: .1s;
+            border: 1px solid rgba(255, 255, 255, .1);
+            color: rgba(255, 255, 255, .3);
+            background: transparent;
+            white-space: nowrap;
+            flex-shrink: 0
+        }
+
+        .gpill:hover {
+            color: var(--ye);
+            border-color: var(--ye)
+        }
+
+        .gpill.on {
+            background: var(--ye);
+            color: #000;
+            border-color: var(--ye)
+        }
+
+        /* TICKER */
+        .ticker {
+            height: 48px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            background: var(--ye)
+        }
+
+        .ticker-belt {
+            display: flex;
+            white-space: nowrap;
+            animation: tickS 22s linear infinite
+        }
+
+        @keyframes tickS {
+            0% {
+                transform: translateX(0)
+            }
+
+            100% {
+                transform: translateX(-50%)
+            }
+        }
+
+        .ti {
+            padding: 0 36px;
+            font-family: var(--H);
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            color: #000;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 14px
+        }
+
+        .ts {
+            color: rgba(0, 0, 0, .25);
+            font-size: 7px
+        }
+
+        /* SECTIONS */
+        .sec {
+            padding: 80px 0
+        }
+
+        .wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 48px
+        }
+
+        .sh {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 48px;
+            flex-wrap: wrap
+        }
+
+        .sey {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: var(--ye);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .sey::before {
+            content: '';
+            width: 22px;
+            height: 2px;
+            background: var(--ye)
+        }
+
+        .st {
+            font-family: var(--H);
+            font-size: clamp(34px, 5vw, 56px);
+            font-weight: 900;
+            letter-spacing: -2px;
+            line-height: .92;
+            text-transform: uppercase;
+            color: var(--white)
+        }
+
+        .st .d {
+            color: var(--mute)
+        }
+
+        /* EVENT CARDS — poster style */
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0;
+            border: 1px solid rgba(255, 255, 255, .07)
+        }
+
+        .ec {
+            position: relative;
+            overflow: hidden;
+            cursor: none;
+            border: 1px solid rgba(255, 255, 255, .04)
+        }
+
+        .ec-inner {
+            transition: transform .18s
+        }
+
+        .ec:hover .ec-inner {
+            transform: translate(-4px, -4px)
+        }
+
+        .ec-poster {
+            position: relative;
+            aspect-ratio: 3/4;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 20px
+        }
+
+        .ec-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0
+        }
+
+        .ec-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(.45) saturate(1.3)
+        }
+
+        .ec-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: linear-gradient(to top, rgba(0, 0, 0, .92) 0%, rgba(0, 0, 0, .35) 55%, transparent 100%)
+        }
+
+        .ec-lines {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            opacity: .05;
+            background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255, 255, 255, 1) 3px, rgba(255, 255, 255, 1) 4px)
+        }
+
+        .ec-stamp {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 4;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--H);
+            font-size: 7px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-align: center;
+            text-transform: uppercase;
+            line-height: 1.3;
+            border: 2px solid currentColor;
+            background: rgba(0, 0, 0, .55);
+            backdrop-filter: blur(6px)
+        }
+
+        .ec-new {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            z-index: 4;
+            background: var(--ye);
+            color: #000;
+            font-family: var(--H);
+            font-size: 8px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            padding: 4px 10px;
+            text-transform: uppercase
+        }
+
+        .ec-info {
+            position: relative;
+            z-index: 3
+        }
+
+        .ec-cat {
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--ye);
+            margin-bottom: 8px
+        }
+
+        .ec-title {
+            font-family: var(--H);
+            font-size: 17px;
+            font-weight: 900;
+            letter-spacing: -.5px;
+            line-height: 1.05;
+            text-transform: uppercase;
+            color: #fff;
+            margin-bottom: 5px
+        }
+
+        .ec-sub {
+            font-size: 11px;
+            color: rgba(255, 255, 255, .45);
+            margin-bottom: 12px
+        }
+
+        .ec-metas {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-bottom: 14px
+        }
+
+        .ec-meta {
+            font-size: 11px;
+            color: rgba(255, 255, 255, .38)
+        }
+
+        .ec-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, .1)
+        }
+
+        .ec-price {
+            font-family: var(--H);
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--ye)
+        }
+
+        .ec-price-lbl {
+            font-size: 9px;
+            color: var(--mute);
+            font-family: var(--B);
+            font-weight: 600;
+            display: block;
+            margin-bottom: 1px
+        }
+
+        .ec-btn {
+            padding: 9px 16px;
+            background: var(--ye);
+            color: #000;
+            font-family: var(--H);
+            font-size: 8px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border: none;
+            cursor: none;
+            transition: .1s
+        }
+
+        .ec-btn:hover {
+            background: #fff
+        }
+
+        /* EMPTY / OFFLINE */
+        .empty-box {
+            grid-column: 1/-1;
+            padding: 80px 40px;
+            text-align: center;
+            border: 1px dashed rgba(255, 255, 255, .1)
+        }
+
+        .empty-box .ei {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: .3
+        }
+
+        .empty-box .et {
+            font-family: var(--H);
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: -1px;
+            color: var(--white);
+            margin-bottom: 10px;
+            text-transform: uppercase
+        }
+
+        .empty-box .es {
+            font-size: 13px;
+            color: var(--mute);
+            line-height: 1.7;
+            max-width: 400px;
+            margin: 0 auto 20px
+        }
+
+        .empty-box .en {
+            font-size: 11px;
+            color: rgba(255, 255, 255, .18);
+            font-style: italic;
+            margin-top: 10px
+        }
+
+        .sk-card {
+            background: var(--panel);
+            aspect-ratio: 3/4
+        }
+
+        .sk {
+            background: linear-gradient(90deg, var(--panel) 0%, var(--panel2) 50%, var(--panel) 100%);
+            background-size: 200%;
+            animation: sk 1.4s infinite
+        }
+
+        @keyframes sk {
+            0% {
+                background-position: -200% 0
+            }
+
+            100% {
+                background-position: 200% 0
+            }
+        }
+
+        .retry-btn {
+            background: var(--ye);
+            color: #000;
+            border: none;
+            padding: 12px 28px;
+            font-family: var(--H);
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            cursor: pointer;
+            text-transform: uppercase;
+            margin-top: 6px
+        }
+
+        /* VENUES */
+        .venues-strip {
+            background: var(--bg2);
+            border-top: 3px solid var(--ye);
+            padding: 64px 0
+        }
+
+        .vg {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0;
+            border: 1px solid var(--edge);
+            margin-top: 40px
+        }
+
+        .vc {
+            padding: 24px 20px;
+            border-right: 1px solid var(--edge);
+            transition: .15s;
+            cursor: none;
+            position: relative
+        }
+
+        .vc:last-child {
+            border-right: none
+        }
+
+        .vc::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--ye);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: .2s
+        }
+
+        .vc:hover::after {
+            transform: scaleX(1)
+        }
+
+        .vc:hover {
+            background: rgba(255, 230, 0, .04)
+        }
+
+        .vc-icon {
+            font-size: 28px;
+            margin-bottom: 12px
+        }
+
+        .vc-name {
+            font-family: var(--H);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: -.3px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            color: var(--white)
+        }
+
+        .vc-city {
+            font-size: 11px;
+            color: var(--mute);
+            margin-bottom: 6px
+        }
+
+        .vc-cap {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--ye)
+        }
+
+        .tw {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .toast {
+            background: var(--panel);
+            border: 1px solid var(--edge2);
+            border-radius: 4px;
+            padding: 13px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: var(--white);
+            min-width: 240px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, .8);
+            animation: tIn .3s ease
+        }
+
+        .toast.ok {
+            border-left: 3px solid var(--ye)
+        }
+
+        .toast.err {
+            border-left: 3px solid var(--red)
+        }
+
+        @keyframes tIn {
+            from {
+                transform: translateX(60px);
+                opacity: 0
+            }
+
+            to {
+                transform: none;
+                opacity: 1
+            }
+        }
+
+        @keyframes tOut {
+            to {
+                transform: translateX(60px);
+                opacity: 0
+            }
+        }
+
+        @media(max-width:900px) {
+            .events-grid {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .vg {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        @media(max-width:760px) {
+            .nav {
+                padding: 0 16px;
+                height: 58px
+            }
+
+            .brand-name {
+                font-size: 16px
+            }
+
+            .nav-links {
+                display: none
+            }
+
+            .ham {
+                display: flex;
+                min-width: 44px;
+                min-height: 44px;
+                align-items: center;
+                justify-content: center
+            }
+
+            /* hide "My Tickets" text link on mobile — keep avatar only */
+            #userArea>a.btn-n {
+                display: none !important
+            }
+
+            .btn-ghost,
+            .btn-pu {
+                padding: 7px 12px;
+                font-size: 12px
+            }
+
+            .wrap {
+                padding: 0 16px
+            }
+
+            .hero {
+                min-height: 100svh
+            }
+
+            .hero-body {
+                padding: 76px 16px 44px
+            }
+
+            .poster-eyebrow {
+                font-size: 10px;
+                letter-spacing: 3px
+            }
+
+            .poster-title {
+                font-size: clamp(40px, 13vw, 72px);
+                letter-spacing: -2px
+            }
+
+            .poster-sub {
+                font-size: 14px;
+                margin: 10px 0 18px
+            }
+
+            .poster-acts {
+                gap: 8px;
+                flex-direction: column
+            }
+
+            .btn-poster {
+                width: 100%;
+                text-align: center;
+                justify-content: center;
+                padding: 13px 20px;
+                font-size: 13px
+            }
+
+            .genre-strip {
+                gap: 6px;
+                padding-bottom: 4px
+            }
+
+            .gpill {
+                padding: 6px 12px;
+                font-size: 11px
+            }
+
+            .hero-stripe {
+                right: 16px
+            }
+
+            .sec {
+                padding: 44px 0
+            }
+
+            .sh {
+                margin-bottom: 24px
+            }
+
+            .st {
+                font-size: clamp(28px, 9vw, 44px)
+            }
+
+            .mob-nav a {
+                font-size: 28px;
+                padding: 12px 0
+            }
+
+            .ticker {
+                height: 40px
+            }
+
+            .ti {
+                font-size: 9px;
+                padding: 0 20px
+            }
+
+            /* venue grid */
+            .vg {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .vc {
+                padding: 16px 12px
+            }
+
+            .vc-name {
+                font-size: 11px
+            }
+        }
+
+        @media(max-width:520px) {
+            .events-grid {
+                grid-template-columns: 1fr
+            }
+
+            .hero-stripe {
+                display: none
+            }
+
+            .ec-title {
+                font-size: clamp(15px, 5vw, 20px)
+            }
+
+            .ec-poster {
+                padding: 12px
+            }
+        }
+
+        @media(max-width:380px) {
+            .poster-title {
+                font-size: 36px
+            }
+
+            .vg {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="pgbar"></div>
+    <div id="cursor">
+        <div class="c-dot" id="cDot"></div>
+        <div class="c-ring" id="cRing"></div>
+    </div>
+
+    <nav class="nav" id="nav">
+        <a class="brand" href="index.html">
+            <div class="brand-mark">
+                <div class="brand-f">T</div>
+            </div>
+            <div class="brand-name">TICKIT<em>FLOW</em></div>
+        </a>
+        <div class="nav-links">
+            <a class="nl" href="index.html">Home</a><a class="nl" href="movies.html">Films</a>
+            <a class="nl on" href="concerts.html">Concerts</a><a class="nl" href="sports.html">Sports</a>
+            <a class="nl" href="theaters.html">Venues</a>
+            <a class="nl" href="bookings.html" onclick="return chkAuth(event,'bookings.html')">My Tickets</a>
+            <a class="nl admin-only" href="admin.html" style="display:none">Admin</a>
+        </div>
+        <div class="nav-right">
+            <div id="guestBtns"><a href="login.html" class="btn-n btn-ghost">Sign In</a><a href="register.html"
+                    class="btn-n btn-pu" style="margin-left:6px">Join Free</a></div>
+            <div id="userArea" style="display:none">
+                <a href="bookings.html" class="btn-n btn-ghost" style="margin-right:8px">🎫 My Tickets</a>
+                <div class="nav-av-wrap">
+                    <div class="nav-av" id="navAv">U</div>
+                    <div class="nav-dd">
+                        <div class="dd-u">
+                            <div class="dd-n" id="ddN">User</div>
+                            <div class="dd-e" id="ddE">—</div>
+                        </div>
+                        <a class="dd-it" href="profile.html">👤 My Profile</a><a class="dd-it" href="bookings.html">🎫
+                            My Tickets</a>
+                        <a class="dd-it admin-nav-item" href="admin.html" style="display:none">⚡ Admin</a>
+                        <div class="dd-it dng" onclick="doLogout()">🚪 Sign Out</div>
+                    </div>
+                </div>
+            </div>
+            <div class="ham" id="ham"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+
+    <div class="mob-nav" id="mobNav">
+        <a href="index.html">Home</a><a href="movies.html">Films</a><a href="concerts.html">Concerts</a>
+        <a href="sports.html">Sports</a><a href="theaters.html">Venues</a>
+        <a href="bookings.html">My Tickets</a><a href="login.html" id="mobLogin">Sign In</a>
+    </div>
+
+    <section class="hero">
+        <div class="hero-shapes">
+            <div class="hs hs1"></div>
+            <div class="hs hs2"></div>
+            <div class="hs hs3"></div>
+        </div>
+        <div class="hero-halftone"></div>
+        <div class="hero-grain"></div>
+        <div class="hero-stripe"></div>
+        <div class="hero-fog"></div>
+        <div class="hero-body">
+            <div class="poster-eyebrow">Live Events &amp; Concerts</div>
+            <h1 class="poster-title">
+                <span class="outline">FEEL</span>
+                <span class="solid">THE</span>
+                <span class="gradient">BEAT.</span>
+            </h1>
+            <p class="poster-sub">All concert &amp; event tickets in one place — live from our platform.</p>
+            <div class="poster-acts">
+                <a href="#events" class="btn-poster btn-ye">Browse Events</a>
+                <a href="booking.html" class="btn-poster btn-yl-out">Book Now</a>
+            </div>
+            <div class="genre-strip" id="genreStrip">
+                <div class="gpill on" onclick="filterG('all',this)">✦ All</div>
+                <div class="gpill" onclick="filterG('Pop',this)">Pop</div>
+                <div class="gpill" onclick="filterG('Rock',this)">Rock</div>
+                <div class="gpill" onclick="filterG('EDM',this)">EDM</div>
+                <div class="gpill" onclick="filterG('Classical',this)">Classical</div>
+                <div class="gpill" onclick="filterG('Comedy',this)">Comedy</div>
+                <div class="gpill" onclick="filterG('Theatre',this)">Theatre</div>
+                <div class="gpill" onclick="filterG('Festival',this)">Festival</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="ticker">
+        <div class="ticker-belt" id="tickerBelt">
+            <div class="ti"><span class="ts">★</span>LIVE EVENTS</div>
+            <div class="ti"><span class="ts">◆</span>CONCERTS</div>
+            <div class="ti"><span class="ts">★</span>TICKITFLOW</div>
+            <div class="ti"><span class="ts">◆</span>BOOK YOUR SEAT</div>
+            <div class="ti"><span class="ts">★</span>FEEL THE BEAT</div>
+            <div class="ti"><span class="ts">◆</span>ALL GENRES</div>
+            <div class="ti"><span class="ts">★</span>LIVE EVENTS</div>
+            <div class="ti"><span class="ts">◆</span>CONCERTS</div>
+            <div class="ti"><span class="ts">★</span>TICKITFLOW</div>
+            <div class="ti"><span class="ts">◆</span>BOOK YOUR SEAT</div>
+            <div class="ti"><span class="ts">★</span>FEEL THE BEAT</div>
+            <div class="ti"><span class="ts">◆</span>ALL GENRES</div>
+        </div>
+    </div>
+
+    <section class="sec" id="events">
+        <div class="wrap">
+            <div class="sh">
+                <div>
+                    <div class="sey">Now &amp; Upcoming</div>
+                    <h2 class="st">All<br><span class="d">Events.</span></h2>
+                </div>
+            </div>
+            <div class="events-grid" id="eventsGrid">
+                <div class="sk-card sk"></div>
+                <div class="sk-card sk"></div>
+                <div class="sk-card sk"></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="venues-strip">
+        <div class="wrap">
+            <div class="sey">Where It Happens</div>
+            <h2 class="st">Concert<br><span class="d">Venues.</span></h2>
+            <div class="vg" id="venueGrid">
+                <div class="vc">
+                    <div class="vc-icon">🏟️</div>
+                    <div class="vc-name">DY Patil Stadium</div>
+                    <div class="vc-city">Mumbai</div>
+                    <div class="vc-cap">55,000 capacity</div>
+                </div>
+                <div class="vc">
+                    <div class="vc-icon">🎪</div>
+                    <div class="vc-name">JLN Stadium</div>
+                    <div class="vc-city">Delhi</div>
+                    <div class="vc-cap">75,000 capacity</div>
+                </div>
+                <div class="vc">
+                    <div class="vc-icon">🎭</div>
+                    <div class="vc-name">Palace Grounds</div>
+                    <div class="vc-city">Bangalore</div>
+                    <div class="vc-cap">40,000 capacity</div>
+                </div>
+                <div class="vc">
+                    <div class="vc-icon">🌊</div>
+                    <div class="vc-name">Vagator Beach</div>
+                    <div class="vc-city">Goa</div>
+                    <div class="vc-cap">Open air</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tw" id="tw"></div>
+
+    <script>
+        const BASE = localStorage.getItem('bms_base_url') || 'http://localhost:8080';
+        const isMob = () => innerWidth <= 760 || !matchMedia('(pointer:fine)').matches;
+
+        /* CURSOR */
+        if (!isMob()) {
+            let cx = innerWidth / 2, cy = innerHeight / 2, rx = cx, ry = cy;
+            const cd = document.getElementById('cDot'), cr = document.getElementById('cRing');
+            document.addEventListener('mousemove', e => { cx = e.clientX; cy = e.clientY; cd.style.cssText = `left:${cx}px;top:${cy}px` });
+            (function tc() { rx += (cx - rx) * .18; ry += (cy - ry) * .18; cr.style.cssText = `left:${rx}px;top:${ry}px`; requestAnimationFrame(tc) })();
+            document.addEventListener('mousedown', () => document.body.classList.add('clicking'));
+            document.addEventListener('mouseup', () => document.body.classList.remove('clicking'));
+            document.addEventListener('mouseover', e => { if (e.target.closest('a,button,.ec,.gpill,.vc,.nl,.ham')) document.body.classList.add('hov') });
+            document.addEventListener('mouseout', e => { if (e.target.closest('a,button,.ec,.gpill,.vc,.nl,.ham')) document.body.classList.remove('hov') });
+        }
+
+        let sraf = false;
+        window.addEventListener('scroll', () => { if (sraf) return; sraf = true; requestAnimationFrame(() => { sraf = false; document.getElementById('pgbar').style.transform = `scaleX(${scrollY / (document.body.scrollHeight - innerHeight)})`; document.getElementById('nav').classList.toggle('inked', scrollY > 50) }) });
+
+        function initAuth() {
+            const tok = localStorage.getItem('bms_token'), em = localStorage.getItem('bms_email'), role = localStorage.getItem('bms_role') || '', nm = localStorage.getItem('bms_username') || em?.split('@')[0] || 'User';
+            if (tok && em) { document.getElementById('guestBtns').style.display = 'none'; document.getElementById('userArea').style.display = 'flex'; document.getElementById('navAv').textContent = (nm[0] || 'U').toUpperCase(); document.getElementById('ddN').textContent = nm; document.getElementById('ddE').textContent = em; document.getElementById('mobLogin').style.display = 'none'; const rc = role.replace(/[\[\]"'\s]/g, '').toUpperCase(); if (rc.includes('ADMIN')) { document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'block'); document.querySelectorAll('.admin-nav-item').forEach(el => el.style.display = 'flex'); } }
+        }
+        function chkAuth(e, u) { if (!localStorage.getItem('bms_token')) { e.preventDefault(); setTimeout(() => location.href = 'login.html?redirect=' + encodeURIComponent(u), 50); return false; } return true; }
+        function doLogout() { ['bms_token', 'bms_email', 'bms_role', 'bms_username'].forEach(k => localStorage.removeItem(k)); location.href = 'login.html' }
+        function toggleMob() { document.getElementById('mobNav').classList.toggle('open'); document.getElementById('ham').classList.toggle('open') }
+        function toast(m, t = 'info') { const el = document.createElement('div'); el.className = 'toast ' + (t === 'ok' ? 'ok' : 'err'); el.innerHTML = `<span>${{ ok: '✅', err: '❌', info: 'ℹ️' }[t]}</span><span>${m}</span>`; document.getElementById('tw').appendChild(el); setTimeout(() => { el.style.animation = 'tOut .3s forwards'; setTimeout(() => el.remove(), 300) }, 3200) }
+        (function () { const w = document.querySelector('.nav-av-wrap'); if (!w) return; document.getElementById('navAv').addEventListener('click', e => { e.stopPropagation(); w.classList.toggle('open') }); document.addEventListener('click', e => { if (!w.contains(e.target)) w.classList.remove('open') }) })();
+
+        /* GENRE STAMP COLORS */
+        const GSTYLE = {
+            'Pop': { bg: 'linear-gradient(160deg,#2a004a,#7a0090,#cc00ff)', stamp: '#DD66FF', text: 'POP' },
+            'Rock': { bg: 'linear-gradient(160deg,#200005,#600015,#cc0035)', stamp: '#FF4466', text: 'ROCK' },
+            'EDM': { bg: 'linear-gradient(160deg,#000830,#002080,#0050ff)', stamp: '#4499FF', text: 'EDM' },
+            'Classical': { bg: 'linear-gradient(160deg,#1a1000,#504000,#bb7700)', stamp: '#FFB800', text: 'CLAS' },
+            'Comedy': { bg: 'linear-gradient(160deg,#001810,#004030,#00aa55)', stamp: '#00E87A', text: 'COM' },
+            'Theatre': { bg: 'linear-gradient(160deg,#100028,#300060,#7700ee)', stamp: '#AA55FF', text: 'THTR' },
+            'Festival': { bg: 'linear-gradient(160deg,#200010,#600020,#ff0090)', stamp: '#FF44AA', text: 'FEST' },
+        };
+        const DSTYLE = { bg: 'linear-gradient(160deg,#1a0020,#440055,#9900cc)', stamp: '#CC44FF', text: 'EVT' };
+
+        // Only show entries with concert/event genres — not movie genres like Action, Drama, Thriller etc.
+        const CONCERT_GENRES = new Set(['Pop', 'Rock', 'EDM', 'Classical', 'Comedy', 'Theatre', 'Festival', 'Jazz', 'Hip-Hop', 'Indie', 'Metal', 'Dance', 'Electronic', 'Folk', 'Concert', 'Event', 'Live']);
+        let allMovies = [], activeG = 'all';
+
+        function filterG(g, el) {
+            activeG = g;
+            document.querySelectorAll('.gpill').forEach(p => p.classList.remove('on'));
+            if (el) el.classList.add('on');
+            render();
+            document.getElementById('events').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function render() {
+            const list = activeG === 'all' ? allMovies : allMovies.filter(m => (m.genre || '') === activeG);
+            const g = document.getElementById('eventsGrid');
+            if (!list.length) {
+                g.innerHTML = `<div class="empty-box">
+          <div class="ei">🎵</div>
+          <div class="et">${activeG === 'all' ? 'No Events Yet' : 'No ' + activeG + ' Events'}</div>
+          <div class="es">${activeG === 'all'
+                        ? 'No events are listed on the platform yet. Admin can add concerts from the Admin Panel → Movies section with a music genre.'
+                        : 'No ' + activeG + ' events found. Try a different genre or check back later.'}</div>
+          <div class="en">All event data is pulled live from the backend.</div>
+        </div>`;
+                return;
+            }
+            g.innerHTML = list.map((m, i) => {
+                const st = GSTYLE[m.genre] || DSTYLE;
+                const price = m.amount || m.price;
+                const hasPoster = !!m.posterUrl;
+                return `<div class="ec" onclick="location.href='booking.html?movieId=${m.id}'">
+          <div class="ec-inner">
+            <div class="ec-poster">
+              <div class="ec-bg" style="${hasPoster ? '' : 'background:' + st.bg}">
+                ${hasPoster ? `<img class="ec-img" src="${m.posterUrl}" alt="${m.movieName || ''}" onerror="this.parentNode.style.background='${st.bg}';this.remove()"/>` : ''}
+              </div>
+              <div class="ec-overlay"></div>
+              <div class="ec-lines"></div>
+              ${i < 2 ? `<div class="ec-new">New</div>` : ''}
+              <div class="ec-stamp" style="color:${st.stamp}">${st.text}</div>
+              <div class="ec-info">
+                <div class="ec-cat">${m.genre || 'Event'}</div>
+                <div class="ec-title">${m.movieName || 'Untitled'}</div>
+                <div class="ec-sub">${m.language || ''}</div>
+                <div class="ec-metas">
+                  ${m.duration ? `<div class="ec-meta">⏱ ${m.duration}</div>` : ''}
+                  ${m.realeseDate ? `<div class="ec-meta">📅 ${m.realeseDate}</div>` : ''}
+                  <div class="ec-meta">⭐ ${m.rating || '—'}</div>
+                </div>
+                <div class="ec-bottom">
+                  <div class="ec-price"><span class="ec-price-lbl">From</span>${price ? '₹' + Number(price).toLocaleString('en-IN') : 'See Details'}</div>
+                  <button class="ec-btn" onclick="event.stopPropagation();location.href='booking.html?movieId=${m.id}'">Book →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+            }).join('');
+        }
+
+        async function api(m, p) {
+            try { const tk = localStorage.getItem('bms_token'); const r = await fetch(BASE + p, { method: m, headers: { 'Content-Type': 'application/json', ...(tk ? { 'Authorization': 'Bearer ' + tk } : {}) } }); const txt = await r.text(); let d; try { d = JSON.parse(txt) } catch { d = txt } return { ok: r.ok, data: d } } catch { return { ok: false, data: {} } }
+        }
+
+        async function init() {
+            initAuth();
+            document.getElementById('ham').addEventListener('click', toggleMob);
+            document.getElementById('eventsGrid').innerHTML = Array(6).fill(`<div class="sk-card sk"></div>`).join('');
+            const r = await api('GET', '/api/movie/list');
+            if (r.ok && Array.isArray(r.data)) {
+                // Only keep entries tagged with concert/event genres — not movies
+                allMovies = r.data.filter(m => CONCERT_GENRES.has(m.genre));
+                render();
+                if (allMovies.length) {
+                    const belt = [...allMovies, ...allMovies].map(m => `<div class="ti"><span class="ts">◆</span>${(m.movieName || '').toUpperCase()}</div>`).join('');
+                    document.getElementById('tickerBelt').innerHTML = belt;
+                }
+            } else {
+                document.getElementById('eventsGrid').innerHTML = `<div class="empty-box">
+          <div class="ei">🔌</div>
+          <div class="et">Backend Offline</div>
+          <div class="es">Start Spring Boot at <strong style="color:var(--ye)">localhost:8080</strong> to load events.</div>
+          <button class="retry-btn" onclick="init()">↻ Retry</button>
+        </div>`;
+            }
+        }
+        init();
+    </script>
+</body>
+
+</html>
